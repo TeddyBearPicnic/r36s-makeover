@@ -1,0 +1,14 @@
+#!/bin/bash
+systemctl disable --now r36s-thememode.timer >/dev/null 2>&1
+systemctl disable r36s-thememode-boot.service >/dev/null 2>&1
+systemctl disable --now r36s-after.timer >/dev/null 2>&1
+systemctl disable --now r36s-volume.service >/dev/null 2>&1; rm -f /etc/systemd/system/r36s-volume.service /tmp/r36s-volmap
+systemctl disable --now r36s-savebackup.timer >/dev/null 2>&1
+rm -f "${ARK_HOME:-/home/ark}"/.emulationstation/scripts/game-start/r36s.sh "${ARK_HOME:-/home/ark}"/.emulationstation/scripts/game-end/r36s.sh
+systemctl stop r36s-sleep.timer r36s-sleep.service >/dev/null 2>&1
+[ -x /usr/local/bin/r36s-thememode ] && /usr/local/bin/r36s-thememode unui
+[ -x /usr/local/bin/r36s-thememode ] && /usr/local/bin/r36s-thememode untrim
+rm -rf /usr/local/lib/r36s
+rm -f /etc/systemd/system/r36s-thememode*.service /etc/systemd/system/r36s-thememode.timer /etc/systemd/system/r36s-savebackup.* /etc/systemd/system/r36s-after.* /usr/local/bin/r36s-thememode
+systemctl daemon-reload
+echo "  day/night schedule removed"

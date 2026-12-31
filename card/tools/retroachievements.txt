@@ -1,0 +1,6 @@
+RetroAchievements sign-in for the R36S
+Make a free account at https://retroachievements.org then fill in the two lines below,
+put the card back in the R36S and run Tools > RetroAchievements - Sign In.
+
+username = 
+password = 

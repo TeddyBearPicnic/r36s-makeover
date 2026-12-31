@@ -1,0 +1,46 @@
+Auto Resume - On or Off.sh|one resume
+BIOS Check.sh|auto
+Backup Saves Now.sh|auto
+Battery and Storage.sh|auto
+Boot and Loading Screens - Theme or Original.sh|one bootscreens
+CRT Look - On or Off.sh|one crt
+Collect Screenshots.sh|auto
+Continue Last Game.sh|continue
+Export Library List.sh|auto
+Fast Forward - On or Off.sh|one ff
+Favourites - Backup.sh|auto
+Favourites - Restore.sh|ask
+Game File Check.sh|auto
+Game Sound - Steady Pitch On or Off.sh|one sound
+Home Screen Order - Played or A-Z or Original.sh|choose order
+In-Game Shortcuts.sh|auto
+Library Catalog for PC.sh|auto
+Menu Music.sh|music
+Missing Box Art Report.sh|auto
+Motion Style - Glide or Calm or Snappy.sh|choose motion
+Night Dimming - On or Off.sh|one dim
+Pixel Perfect Handhelds - On or Off.sh|one pixel
+Play Stats.sh|auto
+Play Time Limit - Off 1h 2h 3h.sh|choose limit
+Quiet Boot - On or Off.sh|one quietboot
+Restore Saves.sh|ask
+RetroAchievements - Sign In.sh|auto
+Rewind - On or Off.sh|one rewind
+Shelves on Home Screen - On or Off.sh|ask
+Sleep Timer - Off 15 30 or 60 min.sh|choose sleep
+Surprise Me.sh|surprise
+Theme - Aeolus.sh|look theme Aeolus
+Theme - Cozy.sh|look theme Cozy
+Theme - Folio.sh|look theme Folio
+Theme - Lumen.sh|look theme Lumen
+Theme - Noir.sh|look theme Noir
+Theme - Whiskers.sh|look theme Whiskers
+Theme Mode - Always Dark.sh|look mode dark
+Theme Mode - Always Light.sh|look mode light
+Theme Mode - Auto (light 8am-8pm).sh|look mode auto
+Theme Shuffle - Daily On or Off.sh|one shuffle
+Tidy Duplicates.sh|ask
+Undo Last Save.sh|ask
+Undo Tidy Duplicates.sh|ask
+Wi-Fi Off During Games - On or Off.sh|one wifi
+Year in Review.sh|auto

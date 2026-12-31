@@ -1,0 +1,7 @@
+set(CMAKE_SYSTEM_NAME Linux)
+set(CMAKE_SYSTEM_PROCESSOR aarch64)
+set(CMAKE_C_COMPILER /home/claude/xbuild/bin/cc)
+set(CMAKE_CXX_COMPILER /home/claude/xbuild/bin/c++)
+set(CMAKE_AR /home/claude/xbuild/bin/ar)
+set(CMAKE_RANLIB /home/claude/xbuild/bin/ranlib)
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)

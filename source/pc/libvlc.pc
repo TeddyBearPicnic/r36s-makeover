@@ -1,0 +1,5 @@
+Name: libvlc
+Description: x
+Version: 3.0.8
+Libs: -L/home/claude/xbuild/stubs -lvlc
+Cflags: -I/home/claude/xbuild/inc

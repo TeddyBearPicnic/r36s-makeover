@@ -1,0 +1,5 @@
+# Games made for a mouse or a light gun: normal buttons do nothing in them.
+# folder names | kind | what the game's file name must match
+snes,sfc,snes-hacks,satellaview,sufami,snesmsu1|mouse|^(\d+ )?mario paint(?!.*joystick)
+snes,sfc,snes-hacks,satellaview,sufami,snesmsu1|scope|^(\d+ )?(super scope 6|nintendo scope 6|yoshi's safari|yoshi no road hunting|battle clash|space bazooka|metal combat|bazooka blitzkrieg|x-?zone)
+nes,famicom,fds|zapper|^(\d+[ -]*)?(duck hunt|hogan's alley|wild gunman|gumshoe|to the earth|freedom force|barker bill|baby boomer|chiller|mechanized attack|american shooting range|shooting range)

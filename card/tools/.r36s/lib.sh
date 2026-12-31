@@ -1,0 +1,115 @@
+#!/bin/bash
+# Shared helpers for the R36S tools. Sourced, not run.
+ARK="${ARK_HOME:-/home/ark}"
+SET="$ARK/.emulationstation/es_settings.cfg"
+SUDO="sudo"; command -v sudo >/dev/null 2>&1 || SUDO=""
+[ "$(id -u)" = "0" ] && SUDO=""
+R36="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"   # real path, even when run through Options > Tools (a link)
+TOOLS="$(dirname "$R36")"
+$SUDO chmod 666 /dev/tty1 2>/dev/null
+
+say() { echo "$1"; [ -w /dev/tty1 ] && echo "$1" > /dev/tty1 2>/dev/null; }
+cls() { printf "\033c" > /dev/tty1 2>/dev/null; }
+
+get_setting() { grep -o "name=\"$1\" value=\"[^\"]*\"" "$SET" 2>/dev/null | head -1 | sed 's/.*value="//;s/"$//'; }
+
+# set_setting NAME VALUE  (string settings in es_settings.cfg)
+set_setting() {
+  touch "$SET"
+  if grep -q "name=\"$1\"" "$SET"; then
+    sed -i "s|name=\"$1\" value=\"[^\"]*\"|name=\"$1\" value=\"$2\"|" "$SET"
+  elif grep -q "</config>" "$SET"; then
+    sed -i "s|</config>|<string name=\"$1\" value=\"$2\" />\n</config>|" "$SET"
+  else
+    echo "<string name=\"$1\" value=\"$2\" />" >> "$SET"
+  fi
+}
+
+fix_owner() { chown "$(stat -c %U "$ARK" 2>/dev/null || echo ark):$(stat -c %G "$ARK" 2>/dev/null || echo ark)" "$SET" 2>/dev/null; }
+
+rom_roots() { for r in /roms /roms2; do [ -d "$r" ] && echo "$r"; done; }
+
+# with_menu_stopped SCRIPTFILE : runs a script as root while EmulationStation is stopped, then restarts it.
+# The job runs detached (systemd-run) so it survives the menu closing this tool.
+with_menu_stopped() {
+  local job="$1"
+  cat > /tmp/r36s-job-wrap.sh <<EOW
+#!/bin/bash
+sleep 1
+systemctl stop emulationstation
+sleep 1
+printf "\033c" > /dev/tty1 2>/dev/null
+/bin/bash "$job" > /dev/tty1 2>&1
+sync
+sleep 2
+systemctl start emulationstation
+EOW
+  chmod +x /tmp/r36s-job-wrap.sh "$job"
+  if command -v systemd-run >/dev/null 2>&1 && $SUDO systemd-run --no-block --unit="r36s-job-$$" /bin/bash /tmp/r36s-job-wrap.sh >/dev/null 2>&1; then
+    return 0
+  fi
+  # fallback: run in place; changes show after the next restart
+  $SUDO /bin/bash "$job"
+  say "Done. Restart the R36S to see the changes."; sleep 3
+}
+
+# ensure_themes: unpacks the bundled themes onto the card (only when the bundle changed)
+ensure_themes() {
+  local dest z name ver ok
+  dest="$(dirname "$TOOLS")/themes"
+  [ -d /roms/themes ] && case "$TOOLS" in /roms/*|/roms2/*) ;; *) dest=/roms/themes ;; esac
+  mkdir -p "$dest"
+  # an earlier version could unpack into /opt/system/themes when started from Options > Tools - tidy that up
+  local stray
+  for stray in /opt/system/themes /opt/system/Tools/../themes; do
+    [ -f "$stray/Lumen/.r36s-version" ] || [ -d "$stray/Cozy/_inc" ] || [ -d "$stray/Whiskers/_inc" ] || continue
+    [ "$(cd "$stray" 2>/dev/null && pwd -P)" = "$(cd "$dest" && pwd -P)" ] && continue
+    echo "  removing a misplaced copy of the themes from $stray"
+    $SUDO rm -rf "$stray/Lumen" "$stray/Cozy" "$stray/Whiskers"; $SUDO rmdir "$stray" 2>/dev/null
+  done
+  for z in "$R36"/theme-*.zip; do
+    [ -f "$z" ] || continue
+    name="$(basename "$z" .zip)"; name="${name#theme-}"
+    ver="$(stat -c %s.%Y "$z")"
+    [ "$(cat "$dest/$name/.r36s-version" 2>/dev/null)" = "$ver" ] && continue
+    echo "  installing theme $name..."
+    # start clean so files from an older version can't linger (only for folders we put there ourselves)
+    [ -f "$dest/$name/.r36s-version" ] && $SUDO rm -rf "${dest:?}/$name"
+    ok=1
+    if command -v unzip >/dev/null 2>&1; then unzip -oq "$z" -d "$dest" || ok=0
+    else python3 -m zipfile -e "$z" "$dest" || ok=0; fi
+    if [ "$ok" = 1 ]; then echo "$ver" > "$dest/$name/.r36s-version"; else echo "  could not unpack $name (card full?)"; fi
+  done
+}
+
+# show_screen FILE SECONDS : full-screen text page on the handheld (while a tool runs the menu is hidden)
+show_screen() {
+  cls
+  # the styled, scrollable page (any of A / B / START closes it early); the plain page if that can't run
+  if command -v python3 >/dev/null 2>&1 && [ -f "$R36/screen.py" ] && [ -w /dev/tty1 ]; then
+    $SUDO python3 "$R36/screen.py" "$1" "$2" > /dev/tty1 2>/dev/null && { cls; return 0; }
+  fi
+  { printf "\033[1;37m"; cat "$1"; printf "\033[0m\n\n  \033[2m(back to the menu in %ss - saved in Tools as a .txt)\033[0m\n" "$2"; } > /dev/tty1 2>/dev/null || cat "$1"
+  sleep "$2"
+  cls
+}
+
+# set_bool NAME true|false  (bool settings in es_settings.cfg)
+set_bool() {
+  touch "$SET"
+  if grep -q "name=\"$1\"" "$SET"; then
+    sed -i "s|<[a-z]* name=\"$1\" value=\"[^\"]*\"|<bool name=\"$1\" value=\"$2\"|" "$SET"
+  elif grep -q "</config>" "$SET"; then
+    sed -i "s|</config>|<bool name=\"$1\" value=\"$2\" />\n</config>|" "$SET"
+  else
+    echo "<bool name=\"$1\" value=\"$2\" />" >> "$SET"
+  fi
+}
+
+# Opened as a page inside the menu (R36S menu upgrade): print plain text only, the menu draws it. No waiting, no black screen.
+if [ -n "$R36S_PAGE" ]; then
+  say() { echo "$1"; }
+  cls() { :; }
+  sleep() { :; }
+  show_screen() { cat "$1"; }
+fi
