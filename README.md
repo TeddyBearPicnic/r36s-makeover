@@ -6,6 +6,14 @@ A nicer menu, two hand-drawn pixel themes and a pile of small tools for the R36S
 |---|---|---|
 | ![Cozy](docs/cozy.png) | ![Whiskers](docs/whiskers.png) | ![Whiskers at night](docs/whiskers-night.png) |
 
+## Playing on it
+
+| SuperTuxKart | Flare | Otto Matic |
+|---|---|---|
+| ![SuperTuxKart](docs/play-supertuxkart.jpg) | ![Flare](docs/play-flare.jpg) | ![Otto Matic](docs/play-ottomatic.jpg) |
+
+These are free games from [PortMaster](https://portmaster.games). They are not in this download.
+
 ## What you get
 
 - **A smoother menu.** Gliding lists, scrolling that picks up speed while you hold a direction, long names that scroll, falling snow or leaves by season.
@@ -13,10 +21,10 @@ A nicer menu, two hand-drawn pixel themes and a pile of small tools for the R36S
 - **Menu music that behaves.** Each song loops without a gap, fades out after 3 minutes without a button, and comes back when you press one.
 - **Volume buttons with even steps.** 16 steps that sound evenly spaced.
 - **Controls like the original consoles**, console by console.
-- **Tools:** save backups, undo last save, rewind, sleep timer, play stats, button tester, cheats, shelves, screen looks and more.
+- **Tools:** save backups, undo last save, rewind, sleep timer, play stats, button tester, shelves, screen looks and more.
 - **Sync Saves** (needs a Wi-Fi dongle and a Windows PC): keeps your own Steam saves the same on both, over your home Wi-Fi. Works with the PortMaster versions of Balatro, Undertale, Stardew Valley, Hollow Knight and Slay the Spire. Also shows your Steam achievements. It can't unlock them.
 
-No games, BIOS files or box art are included.
+**No game files are included:** no games, ROMs, BIOS files, saves, cheat lists or box art.
 
 ## Before you start
 
@@ -52,7 +60,7 @@ The PC only reaches out to your own R36S, both check a shared key, and every sav
 
 - Menu: [EmulationStation-fcamod](https://github.com/christianhaitian/EmulationStation-fcamod) by christianhaitian, from EmulationStation by Alec Lofquist (MIT). The changed source is in `source/menu`.
 - Icons: [Lucide](https://lucide.dev) (ISC). Fonts: Pixelify Sans, Silkscreen, VT323 (SIL OFL).
-- Cheat lists: [libretro database](https://github.com/libretro/libretro-database) (CC BY-SA 4.0).
+- Gameplay pictures, from their PortMaster pages: SuperTuxKart (SuperTuxKart Team, GPL and Creative Commons), Flare (Clint Bellanger and contributors, CC BY-SA 3.0), Otto Matic (Pangea Software, CC BY-NC-SA 4.0). They keep their own licences.
 - Built with Claude.
 
 Everything made for this project is under the MIT licence. Not connected to Valve, Nintendo or any other company named here.
