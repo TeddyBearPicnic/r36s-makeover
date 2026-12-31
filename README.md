@@ -26,7 +26,7 @@ No games, BIOS files or box art are included.
 
 ## Install
 
-1. Download `R36S-Makeover.zip` from [Releases](../../releases) and unzip it.
+1. Download `R36S-Makeover.zip` from [Releases](../../releases) (or **Code > Download ZIP** on this page) and unzip it.
 2. Put your games card in your PC. If Windows says "scan and fix", choose **Continue without scanning**. Never format it.
 3. Copy the `tools` and `ports` folders from `card` onto the card, and let them merge.
 4. Eject the card safely, put it back and start the R36S.
