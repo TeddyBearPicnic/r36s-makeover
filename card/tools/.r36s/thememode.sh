@@ -121,15 +121,18 @@ bootkey() {
 # The power-on picture (logo.bmp) and film (logo.mp4) on the boot partition
 bootlook() {
   [ -w /boot ] && [ -f "$BOOTS/$THEME/plain.mp4" ] || return 1
-  local k film r; k=$(bootkey); film="$BOOTS/$THEME/$k.mp4"
+  local k film r pic="$LIBDIR/made/hello.bmp"; k=$(bootkey); film="$BOOTS/$THEME/$k.mp4"
+  # the hello and the goodbye, with the name from tools/your-name.txt
+  if python3 "$LIBDIR/hello.py" make "$THEME" "$k" >/dev/null 2>&1; then [ -n "$(python3 "$LIBDIR/hello.py" name 2>/dev/null)" ] && film="$LIBDIR/made/hello.avi"
+  else gzip -dc "$BOOTS/$THEME/$k.bmp.gz" > /tmp/r36s-logo.bmp 2>/dev/null; pic=/tmp/r36s-logo.bmp; fi
   for r in /roms /roms2; do [ -s "$r/tools/start-video.mp4" ] && { film="$r/tools/start-video.mp4"; break; }; done      # your own start-up film wins, in every theme
   if [ -f /boot/logo.mp4 ]; then
     [ -f /boot/logo-original.mp4 ] || cp -f /boot/logo.mp4 /boot/logo-original.mp4
     cmp -s "$film" /boot/logo.mp4 || { cp -f "$film" /boot/logo.mp4.new && mv -f /boot/logo.mp4.new /boot/logo.mp4; }
   fi
-  if [ -f /boot/logo.bmp ] && gzip -dc "$BOOTS/$THEME/$k.bmp.gz" > /tmp/r36s-logo.bmp 2>/dev/null && [ "$(stat -c %s /tmp/r36s-logo.bmp)" = 921654 ]; then
+  if [ -f /boot/logo.bmp ] && [ "$(stat -c %s "$pic" 2>/dev/null)" = 921654 ]; then
     [ -f /boot/logo-original.bmp ] || cp -f /boot/logo.bmp /boot/logo-original.bmp
-    cmp -s /tmp/r36s-logo.bmp /boot/logo.bmp || { cp -f /tmp/r36s-logo.bmp /boot/logo.bmp.new && mv -f /boot/logo.bmp.new /boot/logo.bmp; }
+    cmp -s "$pic" /boot/logo.bmp || { cp -f "$pic" /boot/logo.bmp.new && mv -f /boot/logo.bmp.new /boot/logo.bmp; }
   fi
   rm -f /tmp/r36s-logo.bmp; return 0
 }
@@ -223,7 +226,7 @@ untrim() { [ -f "$TRIMMED" ] || return 0; local u; while read -r u; do [ -n "$u"
 [ "$1" = untrim ] && { untrim; exit 0; }
 
 if [ "$1" = look ] || [ "$1" = off ]; then
-  NOW="$THEME|$(grep -o 'name="ThemeColorSet" value="[^"]*"' "$SET" 2>/dev/null)|$(grep -o 'name="subset.season" value="[^"]*"' "$SET" 2>/dev/null)"; LAST=/run/r36s-look
+  NOW="$THEME|$(grep -o 'name="ThemeColorSet" value="[^"]*"' "$SET" 2>/dev/null)|$(grep -o 'name="subset.season" value="[^"]*"' "$SET" 2>/dev/null)|$(cat /roms/tools/your-name.txt /roms2/tools/your-name.txt 2>/dev/null)"; LAST=/run/r36s-look
   [ "$1" = look ] && [ "$(cat "$LAST" 2>/dev/null)" = "$NOW" ] && exit 0
   echo "$NOW" > "$LAST" 2>/dev/null
   case "$THEME" in Lumen|Cozy|Whiskers|Folio|Noir|Aeolus) if [ "$1" = off ]; then screens; else ui; fi ;; *) unui; unscreens ;; esac

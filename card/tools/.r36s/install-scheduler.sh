@@ -3,7 +3,7 @@
 SRC="$(cd "$(dirname "$0")" && pwd)"
 install -m 755 "$SRC/thememode.sh" /usr/local/bin/r36s-thememode
 mkdir -p /usr/local/lib/r36s
-for f in logger.sh refresh-shelves.sh shelves.py ra.sh sleepnow.sh extras.py musicpick.py padmap.py pages.py play.py launcher.py padhelper.py virtualmouse.py bigconsoles.py volume.py keys.py sun.py guide.sh bye.sh mousegames.txt; do install -m 755 "$SRC/$f" /usr/local/lib/r36s/; done
+for f in logger.sh refresh-shelves.sh shelves.py ra.sh sleepnow.sh extras.py musicpick.py padmap.py pages.py play.py launcher.py padhelper.py virtualmouse.py bigconsoles.py volume.py keys.py sun.py guide.sh bye.sh hello.py mousegames.txt; do install -m 755 "$SRC/$f" /usr/local/lib/r36s/; done
 # start-up pictures: the same picture from power-on to the menu
 if [ -f "$SRC/bootpack.zip" ]; then
   rm -rf /usr/local/lib/r36s/boot.new; mkdir -p /usr/local/lib/r36s/boot.new
@@ -153,7 +153,7 @@ Type=oneshot
 RemainAfterExit=yes
 ExecStart=/bin/true
 ExecStop=/bin/bash /usr/local/lib/r36s/bye.sh
-TimeoutStopSec=9
+TimeoutStopSec=20
 
 [Install]
 WantedBy=multi-user.target

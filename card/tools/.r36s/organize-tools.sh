@@ -7,7 +7,7 @@ mv_to "Looks and Modes" "Theme - Lumen.sh" "Theme - Cozy.sh" "Theme - Whiskers.s
   "Shelves on Home Screen - On or Off.sh" "Pixel Perfect Handhelds - On or Off.sh" "Auto Resume - On or Off.sh" \
   "Motion Style - Glide or Calm or Snappy.sh" "R36S Menu Upgrade - Install.sh" "R36S Menu Upgrade - Undo.sh" \
   "Boot and Loading Screens - Theme or Original.sh" \
-  "Home Screen Order - Played or A-Z or Original.sh" "Theme Shuffle - Daily On or Off.sh" "CRT Look - On or Off.sh" "Quiet Boot - On or Off.sh" "Menu Music.sh"
+  "Home Screen Order - Played or A-Z or Original.sh" "Theme Shuffle - Daily On or Off.sh" "CRT Look - On or Off.sh" "Quiet Boot - On or Off.sh" "Menu Music.sh" "Your Name.sh"
 mv_to "Play and Stats" "Continue Last Game.sh" "Surprise Me.sh" "Play Stats.sh" "Export Library List.sh" \
   "Sleep Timer - Off 15 30 or 60 min.sh" "Rewind - On or Off.sh" "RetroAchievements - Sign In.sh" \
   "Year in Review.sh" "Library Catalog for PC.sh" "Collect Screenshots.sh" "In-Game Shortcuts.sh" "Fast Forward - On or Off.sh" "Play Time Limit - Off 1h 2h 3h.sh"
