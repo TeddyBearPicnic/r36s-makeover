@@ -5,6 +5,7 @@ systemctl disable --now r36s-after.timer >/dev/null 2>&1
 systemctl disable --now r36s-volume.service >/dev/null 2>&1; rm -f /etc/systemd/system/r36s-volume.service /tmp/r36s-volmap
 systemctl disable --now r36s-keys.service >/dev/null 2>&1; rm -f /etc/systemd/system/r36s-keys.service
 [ -f /usr/local/lib/r36s/keys.py ] && python3 /usr/local/lib/r36s/keys.py undo
+systemctl disable --now r36s-look.path >/dev/null 2>&1; systemctl disable --now r36s-bye.service >/dev/null 2>&1; rm -f /etc/systemd/system/r36s-look.* /etc/systemd/system/r36s-bye.service
 systemctl disable --now r36s-savebackup.timer >/dev/null 2>&1
 rm -f "${ARK_HOME:-/home/ark}"/.emulationstation/scripts/game-start/r36s.sh "${ARK_HOME:-/home/ark}"/.emulationstation/scripts/game-end/r36s.sh
 systemctl stop r36s-sleep.timer r36s-sleep.service >/dev/null 2>&1

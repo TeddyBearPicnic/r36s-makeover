@@ -10,7 +10,7 @@
 
 **Jump to:** [Set up a new R36S](#1-set-up-a-new-r36s) · [Install the makeover](#2-install-the-makeover) · [Every shortcut](#3-every-shortcut) · [Make it yours](#4-make-it-yours) · [Tidy your games](#5-tidy-your-games) · [Run games better](#6-run-games-better) · [Fixes](#7-fixes) · [What's in the download](#whats-in-the-download)
 
-> **Made and used on one R36S** (ArkOS 2.0 AeUX, Ubuntu 19.10). Clones and other systems are untested. Version 1.2 is tested on a computer. On the real R36S, only fast forward with Fn + R1 is confirmed so far, so back up first.
+> **Made and used on one R36S** (ArkOS 2.0 AeUX, Ubuntu 19.10). Clones and other systems are untested. Version 1.3 is tested on a computer. On the real R36S, only fast forward with Fn + R1 is confirmed so far, so back up first.
 
 ---
 
@@ -79,11 +79,19 @@ On DS, **L2** on its own swaps the screens. Fn alone no longer does.
 
 **Light and dark.** Light from sunrise to sunset, dark at night. It works this out from your time zone, with no internet. For an exact place, make a file called `my-place.txt` in the `tools` folder with your latitude and longitude, like `51.51, -0.13`.
 
-**Start-up.** Instead of a logo it says hi.
+**Hello and goodbye.** It says hi when you turn it on and bye when you turn it off. The pictures follow your theme as soon as you change it.
 
 | | |
 |---|---|
 | ![Start-up picture, Cozy](docs/hi-cozy.jpg) | ![Start-up picture, Whiskers](docs/hi-whiskers.jpg) |
+
+**Starting a game.** A different message each time: have a good game, good luck, you've got this, and more.
+
+| | |
+|---|---|
+| ![Have a good game, Cozy](docs/game-cozy.jpg) | ![Good luck, Whiskers](docs/game-whiskers.jpg) |
+
+**Your own start-up video.** Put an MP4 called `start-video.mp4` in the card's `tools` folder (640x480, a few seconds long). It plays at every start, with every theme. Take it out to go back to the theme's own.
 
 **Screensaver.** Your game art, with the name, maker and console in your theme's own font.
 

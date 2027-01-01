@@ -4,6 +4,8 @@
 #   r36s-thememode check  - every 5 min: switch if needed, never while a game is running
 #   r36s-thememode apply  - switch now (used by the Theme Mode tools)
 #   r36s-thememode after  - about a minute after the menu is up: the slow jobs, ready for the next start
+#   r36s-thememode look   - the menu saved its settings: if the theme is another one now, change the pictures that go with it
+#   r36s-thememode off    - going off: the power-on picture is right for next time
 #   r36s-thememode unui   - put back the normal boot splash and spinner
 ARK="${ARK_HOME:-/home/ark}"
 SET="$ARK/.emulationstation/es_settings.cfg"
@@ -119,10 +121,11 @@ bootkey() {
 # The power-on picture (logo.bmp) and film (logo.mp4) on the boot partition
 bootlook() {
   [ -w /boot ] && [ -f "$BOOTS/$THEME/plain.mp4" ] || return 1
-  local k; k=$(bootkey)
+  local k film r; k=$(bootkey); film="$BOOTS/$THEME/$k.mp4"
+  for r in /roms /roms2; do [ -s "$r/tools/start-video.mp4" ] && { film="$r/tools/start-video.mp4"; break; }; done      # your own start-up film wins, in every theme
   if [ -f /boot/logo.mp4 ]; then
     [ -f /boot/logo-original.mp4 ] || cp -f /boot/logo.mp4 /boot/logo-original.mp4
-    cmp -s "$BOOTS/$THEME/$k.mp4" /boot/logo.mp4 || { cp -f "$BOOTS/$THEME/$k.mp4" /boot/logo.mp4.new && mv -f /boot/logo.mp4.new /boot/logo.mp4; }
+    cmp -s "$film" /boot/logo.mp4 || { cp -f "$film" /boot/logo.mp4.new && mv -f /boot/logo.mp4.new /boot/logo.mp4; }
   fi
   if [ -f /boot/logo.bmp ] && gzip -dc "$BOOTS/$THEME/$k.bmp.gz" > /tmp/r36s-logo.bmp 2>/dev/null && [ "$(stat -c %s /tmp/r36s-logo.bmp)" = 921654 ]; then
     [ -f /boot/logo-original.bmp ] || cp -f /boot/logo.bmp /boot/logo-original.bmp
@@ -218,6 +221,14 @@ trim() {
 }
 untrim() { [ -f "$TRIMMED" ] || return 0; local u; while read -r u; do [ -n "$u" ] && systemctl enable "$u" >/dev/null 2>&1; done < "$TRIMMED"; rm -f "$TRIMMED"; }
 [ "$1" = untrim ] && { untrim; exit 0; }
+
+if [ "$1" = look ] || [ "$1" = off ]; then
+  NOW="$THEME|$(grep -o 'name="ThemeColorSet" value="[^"]*"' "$SET" 2>/dev/null)|$(grep -o 'name="subset.season" value="[^"]*"' "$SET" 2>/dev/null)"; LAST=/run/r36s-look
+  [ "$1" = look ] && [ "$(cat "$LAST" 2>/dev/null)" = "$NOW" ] && exit 0
+  echo "$NOW" > "$LAST" 2>/dev/null
+  case "$THEME" in Lumen|Cozy|Whiskers|Folio|Noir|Aeolus) if [ "$1" = off ]; then screens; else ui; fi ;; *) unui; unscreens ;; esac
+  exit 0
+fi
 
 # only our themes have light/dark modes; leave any other theme alone (and give back the normal splash)
 case "$THEME" in Lumen|Cozy|Whiskers|Folio|Noir|Aeolus) ;; *) unui; unscreens; exit 0 ;; esac

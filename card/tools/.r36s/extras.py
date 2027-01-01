@@ -470,9 +470,6 @@ def order(mode, src="/etc/emulationstation/es_systems.cfg", dst=None):
 def greeting():
     now = dt.datetime.now(); h = now.hour
     hello = "Good morning" if 5 <= h < 12 else "Good afternoon" if h < 17 else "Good evening" if h < 22 else "Late-night session"
-    try: name = open(os.path.join("/roms/tools" if os.path.isdir("/roms/tools") else TOOLS, "your-name.txt"), encoding="utf-8").readline().strip()[:16]
-    except OSError: name = ""
-    if name and not name.startswith("#"): hello += f", {name}"
     S = sessions(); bits = []
     cur, best = streak()
     if cur >= 2: bits.append(f"{cur}-day streak")

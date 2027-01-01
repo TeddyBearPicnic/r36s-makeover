@@ -553,19 +553,12 @@ static void r36Text(const std::shared_ptr<Font>& f, const std::string& s, float 
 	Transform4x4f t = Transform4x4f::Identity(); t.translate(Vector3f(std::floor(cx - c->metrics.size.x() / 2), std::floor(y), 0)); Renderer::setMatrix(t); f->renderTextCache(c.get());
 }
 
-static std::string r36FirstLine(const std::string& path)
-{
-	if (!Utils::FileSystem::exists(path)) return "";
-	std::string s = Utils::FileSystem::readAllText(path); return Utils::String::trim(s.substr(0, s.find('\n')));
-}
-
 void Window::renderLoadingScreen(std::string text, float percent, unsigned char opacity)
 {
 	static const Uint32 t0 = SDL_GetTicks(); static float shown = 0; static Uint32 last = SDL_GetTicks();
 	static const char* tips[] = { "Press SELECT on a game for cheats, twists and more", "START opens My R36S: score attack, boss rush, mixtapes", "Too blurry? Try My R36S > Clear picture", "Stuck on a boss? Moments lets you practise it in slow motion",
 		"Every save has a picture in My R36S > Moments", "Want a surprise? Spin picks a game and a twist", "Two players, one R36S: try Pass the pad", "Options > Menu music has 18 songs to choose from" };
 	static const int tip = (int)(time(NULL) / 60 % (sizeof(tips) / sizeof(tips[0])));
-	static const std::string name = r36FirstLine("/roms/tools/your-name.txt").substr(0, 20);
 
 	if (mSplash == NULL)
 		mSplash = TextureResource::get(":/splash.svg", false, true, false, false);
@@ -577,7 +570,7 @@ void Window::renderLoadingScreen(std::string text, float percent, unsigned char 
 	Transform4x4f id = Transform4x4f::Identity(); Renderer::setMatrix(id);
 	auto big = Font::get((int)(H * 0.040f)), small = Font::get((int)(H * 0.028f));
 	auto alpha = [o](unsigned int c, float a) { return (c & 0xFFFFFF00) | (unsigned int)(255 * a * o); };
-	const std::string hello = name.empty() ? std::string("Getting your games ready") : "Welcome back, " + name;
+	const std::string hello = "Getting your games ready";      // the name is said once, by the power-on picture
 
 	// the same picture the start-up film ends on, so there is no jump: just the bar appears
 	static const bool haveBoot = Utils::FileSystem::exists(ResourceManager::getInstance()->getResourcePath(":/r36s-boot.jpg"));

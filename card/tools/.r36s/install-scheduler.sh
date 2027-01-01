@@ -3,7 +3,7 @@
 SRC="$(cd "$(dirname "$0")" && pwd)"
 install -m 755 "$SRC/thememode.sh" /usr/local/bin/r36s-thememode
 mkdir -p /usr/local/lib/r36s
-for f in logger.sh refresh-shelves.sh shelves.py ra.sh sleepnow.sh extras.py musicpick.py padmap.py pages.py play.py launcher.py padhelper.py virtualmouse.py bigconsoles.py volume.py keys.py sun.py guide.sh mousegames.txt; do install -m 755 "$SRC/$f" /usr/local/lib/r36s/; done
+for f in logger.sh refresh-shelves.sh shelves.py ra.sh sleepnow.sh extras.py musicpick.py padmap.py pages.py play.py launcher.py padhelper.py virtualmouse.py bigconsoles.py volume.py keys.py sun.py guide.sh bye.sh mousegames.txt; do install -m 755 "$SRC/$f" /usr/local/lib/r36s/; done
 # start-up pictures: the same picture from power-on to the menu
 if [ -f "$SRC/bootpack.zip" ]; then
   rm -rf /usr/local/lib/r36s/boot.new; mkdir -p /usr/local/lib/r36s/boot.new
@@ -121,6 +121,43 @@ RestartSec=5
 [Install]
 WantedBy=multi-user.target
 U
+# a new theme: its power-on, loading and game pictures follow right away
+cat > /etc/systemd/system/r36s-look.service <<'U'
+[Unit]
+Description=R36S pictures that go with the theme
+
+[Service]
+Type=oneshot
+Nice=15
+ExecStart=/usr/local/bin/r36s-thememode look
+U
+cat > /etc/systemd/system/r36s-look.path <<U
+[Unit]
+Description=R36S: the menu saved its settings
+
+[Path]
+PathChanged=$ARKH/.emulationstation/es_settings.cfg
+
+[Install]
+WantedBy=multi-user.target
+U
+# "Bye" when it goes off: stops after the menu has let go of the screen
+cat > /etc/systemd/system/r36s-bye.service <<'U'
+[Unit]
+Description=R36S goodbye picture
+Before=emulationstation.service
+After=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/true
+ExecStop=/bin/bash /usr/local/lib/r36s/bye.sh
+TimeoutStopSec=9
+
+[Install]
+WantedBy=multi-user.target
+U
 # light and dark follow the sun from now on (once: a choice you make after this is kept)
 if [ ! -f "$ARKH/.config/r36s-sun-default" ]; then
   [ -f "$ARKH/.config/r36s-thememode.conf" ] && sed -i '/^MODE=/d;/^LIGHT_START=/d;/^DARK_START=/d' "$ARKH/.config/r36s-thememode.conf"
@@ -130,6 +167,9 @@ systemctl daemon-reload
 systemctl enable r36s-thememode-boot.service >/dev/null 2>&1
 systemctl enable --now r36s-thememode.timer >/dev/null 2>&1
 systemctl enable r36s-after.timer >/dev/null 2>&1
+systemctl enable --now r36s-look.path >/dev/null 2>&1
+systemctl enable --now r36s-bye.service >/dev/null 2>&1
+/usr/local/bin/r36s-thememode off >/dev/null 2>&1
 systemctl enable r36s-volume.service >/dev/null 2>&1; systemctl restart r36s-volume.service >/dev/null 2>&1
 echo "  volume buttons: 16 even steps"
 # the older Rewind and Fast Forward tools used the same buttons: give those back first
