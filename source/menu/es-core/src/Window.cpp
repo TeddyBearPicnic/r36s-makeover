@@ -191,7 +191,8 @@ void Window::textInput(const char* text)
 
 void Window::input(InputConfig* config, Input input)
 {
-	if (config->isMappedTo("system_hk", input))
+	// R36S: the small Fn button (number 16) works like the menu's own "system_hk" button
+	if (config->isMappedTo("system_hk", input) || (input.type == TYPE_BUTTON && input.id == 16))
 	{
 		if (input.value != 0)
 			mIgnoreKeys = true;
@@ -200,7 +201,20 @@ void Window::input(InputConfig* config, Input input)
 	}
 
 	if (mIgnoreKeys)
+	{
+		if (input.value != 0 && r36Shortcut)
+			for (auto b : { "a", "y" })
+				if (config->isMappedTo(b, input))
+				{
+					AudioManager::r36Input();
+					mTimeSinceLastInput = 0;
+					if (mSleeping) { cancelScreenSaver(); mSleeping = false; onWake(); return; }
+					if (cancelScreenSaver()) return;
+					r36Shortcut(b);
+					return;
+				}
 		return;
+	}
 
 	AudioManager::r36Input();
 

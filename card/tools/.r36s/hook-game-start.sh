@@ -3,6 +3,8 @@
 ROM="${1//\\/}"
 case "$ROM" in */tools/*|"") exit 0;; esac
 printf '%s\t%s\n' "$(date +%s)" "$ROM" > /tmp/r36s-current-game
+# The button page for this game or console (Fn + Y): a ready-made picture in the theme's look. RetroArch loads it when it starts.
+[ -f /usr/local/lib/r36s/guide.sh ] && . /usr/local/lib/r36s/guide.sh "$ROM" 2>/dev/null
 # R36S extras (in the background so the game starts at full speed):
 #  "welcome back" line once RetroArch is up, and Wi-Fi off during games if you turned that on
 LIB=/usr/local/lib/r36s

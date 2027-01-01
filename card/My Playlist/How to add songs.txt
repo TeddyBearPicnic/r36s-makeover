@@ -1,0 +1,4 @@
+Put your own songs in this folder (MP3 or OGG). About 5 to 50 works well.
+
+Then on the R36S: My R36S > Menu music > My playlist
+It shuffles them, and plays each song once before it starts again.

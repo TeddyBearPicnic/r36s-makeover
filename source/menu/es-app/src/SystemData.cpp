@@ -55,6 +55,7 @@ SystemData::SystemData(const SystemMetadata& metadata, SystemEnvironmentData* en
 
 		if (!Settings::getInstance()->getBool("IgnoreGamelist") && getName() != "imageviewer")
 			parseGamelist(this, fileMap);
+		FileData::r36HideNumbers(mRootFolder);
 	}
 	else
 	{

@@ -14,6 +14,7 @@ class ImageComponent;
 class Sound;
 class VideoComponent;
 class TextComponent;
+class NinePatchComponent;
 
 class GameScreenSaverBase : public GuiComponent
 {
@@ -29,6 +30,8 @@ public:
 	void setOpacity(unsigned char opacity) override;
 
 protected:
+	void renderCaption(const Transform4x4f& transform, unsigned char opacity);
+	NinePatchComponent*	mCard = nullptr;      // R36S: the name card, in the theme's font, colours and corner
 	ImageComponent*		mMarquee;
 	TextComponent*		mLabelGame;
 	TextComponent*		mLabelSystem;

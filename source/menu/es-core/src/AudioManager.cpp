@@ -1,3 +1,5 @@
+#include <random>
+#include <algorithm>
 #include <cstring>
 #include <vector>
 #include <string>
@@ -168,6 +170,17 @@ void AudioManager::playRandomMusic(bool continueIfPlaying)
 	if (!mInitialized)
 		return;
 
+	// R36S: your own playlist plays through in a new shuffled order each time, every song once
+	std::string own = r36Playlist();
+	if (!own.empty())
+	{
+		if (mCurrentMusic != NULL && mR36Shuffling && continueIfPlaying) return;
+		mR36Shuffling = true;
+		r36PlayNext();
+		if (mCurrentMusic != NULL) { mRunningFromPlaylist = true; return; }
+	}
+	mR36Shuffling = false;
+
 	std::vector<std::string> musics;
 
 	// check in Theme music directory
@@ -208,6 +221,39 @@ void AudioManager::playRandomMusic(bool continueIfPlaying)
 	mRunningFromPlaylist = true;
 }
 
+// Your songs: a folder called "My Playlist" on the card
+std::string AudioManager::r36Playlist()
+{
+	for (std::string root : { getenv("R36S_ROOT") ? getenv("R36S_ROOT") : "/roms", "/roms2" })
+	{
+		if (!Utils::FileSystem::exists(root + "/tools/.r36s/music-choice.txt")) continue;
+		std::string c = Utils::String::trim(Utils::FileSystem::readAllText(root + "/tools/.r36s/music-choice.txt"));
+		while (!c.empty() && (c.back() == '\n' || c.back() == '\r' || c.back() == ' ')) c.pop_back();      // trim() leaves a line end
+		return c == "My playlist" && Utils::FileSystem::isDirectory(root + "/My Playlist") ? root + "/My Playlist" : "";
+	}
+	return "";
+}
+
+void AudioManager::r36PlayNext()
+{
+	const std::string last = mR36LastPath;
+	for (int tries = 0; tries < 40; tries++)      // a broken file is skipped
+	{
+		if (mR36Queue.empty())
+		{
+			findMusic(r36Playlist(), mR36Queue);
+			mR36Queue.erase(std::remove_if(mR36Queue.begin(), mR36Queue.end(), [](const std::string& f) { return Utils::FileSystem::getFileName(f)[0] == '.'; }), mR36Queue.end());      // a Mac leaves "._song" files
+			if (mR36Queue.empty()) break;
+			std::random_device rd; std::mt19937 g(rd() ^ (unsigned int)time(NULL));
+			std::shuffle(mR36Queue.begin(), mR36Queue.end(), g);
+			if (mR36Queue.size() > 1 && mR36Queue.back() == last) std::swap(mR36Queue.front(), mR36Queue.back());
+		}
+		std::string next = mR36Queue.back(); mR36Queue.pop_back();
+		playMusic(next);
+		if (mCurrentMusic != NULL) return;
+	}
+}
+
 void AudioManager::playMusic(std::string path)
 {
 	if (!mInitialized)
@@ -226,7 +272,7 @@ void AudioManager::playMusic(std::string path)
 
 	// R36S: every song loops until something changes it (the menu-music files are built to loop with no gap).
 	// It used to play once and then wait for the next one, but the menu sleeps when no button is pressed, so it went silent.
-	if (Mix_FadeInMusic(mCurrentMusic, -1, 1000) == -1) 
+	if (Mix_FadeInMusic(mCurrentMusic, mR36Shuffling ? 1 : -1, 1000) == -1) 
 	{
 		stopMusic();
 		return;
@@ -302,6 +348,7 @@ void AudioManager::themeChanged(const std::shared_ptr<ThemeData>& theme, bool fo
 		if (!bgSound.empty())
 		{
 			mRunningFromPlaylist = false;
+			mR36Shuffling = false;
 			playMusic(bgSound);
 			return;
 		}
@@ -329,12 +376,6 @@ void AudioManager::update(int deltaTime)
 	if (sInstance == nullptr || !sInstance->mInitialized || !Settings::getInstance()->getBool("audio.bgmusic"))
 		return;
 
-	if (sInstance->mR36NextPending && !sInstance->mR36IdleFaded)
-	{
-		sInstance->mR36NextPending = false;
-		sInstance->playRandomMusic(false);
-		return;
-	}
 	r36Idle();
 	if (sInstance->mR36IdleFaded && SDL_GetTicks() - sR36LastInput < R36_IDLE_MS)
 	{
@@ -380,7 +421,10 @@ void AudioManager::r36Idle()
 	if (sInstance == nullptr || !sInstance->mInitialized || sInstance->mR36IdleFaded || sInstance->mCurrentMusic == NULL)
 		return;
 	if (SDL_GetTicks() - sR36LastInput < R36_IDLE_MS)
+	{
+		if (sInstance->mR36NextPending) { sInstance->mR36NextPending = false; unsigned int keep = sR36LastInput; sInstance->playRandomMusic(false); sR36LastInput = keep; }      // the next song of your playlist, also while the menu sleeps
 		return;
+	}
 	sInstance->mR36IdleFaded = true;
 	Mix_FadeOutMusic(6000);   // runs in the sound thread, so it finishes even while the menu sleeps
 }
@@ -391,7 +435,8 @@ int AudioManager::r36WaitMs()
 	if (sInstance == nullptr || !sInstance->mInitialized || sInstance->mR36IdleFaded || sInstance->mCurrentMusic == NULL)
 		return -1;
 	unsigned int gone = SDL_GetTicks() - sR36LastInput;
-	return gone >= R36_IDLE_MS ? 1 : (int)(R36_IDLE_MS - gone) + 1;
+	int wait = gone >= R36_IDLE_MS ? 1 : (int)(R36_IDLE_MS - gone) + 1;
+	return sInstance->mR36Shuffling ? std::min(wait, 1000) : wait;      // a playlist song may end while the menu sleeps
 }
 
 void AudioManager::r36Preview(const std::string& path)
@@ -399,6 +444,7 @@ void AudioManager::r36Preview(const std::string& path)
 	if (!Utils::FileSystem::exists(path))
 		return;
 	stopMusic();
+	mR36Shuffling = false;
 	playMusic(path);
 	mRunningFromPlaylist = true;
 }

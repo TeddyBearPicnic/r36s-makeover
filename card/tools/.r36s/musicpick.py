@@ -21,14 +21,27 @@ STYLES = {
     "Ambient": ["Starlight", "Northern Lights", "Deep Blue"],
     "Jazz": ["Noir Lounge", "Velvet Hour", "Blue Corner"],
     "Tropical": ["Sunny Shell", "Island Hop", "Lagoon Breeze"],
+    "Funk": ["Pocket Change", "Rooftop Cookout", "Platform Shoes"],
+    "Bossa Nova": ["Window Seat", "Paper Umbrella", "Tile Patio"],
+    "Zen Garden": ["Stone Lantern", "Koi Pond", "Paper Cranes"],
+    "Desert": ["Caravan Lights", "Spice Market", "Night Dunes"],
+    "Celtic": ["Green Hills", "Harbour Mist", "Last Ferry Home"],
+    "Western": ["High Noon Snack", "Tumbleweed", "Dusty Cartridge"],
+    "Surf Rock": ["Board Wax", "Salt and Vinegar", "Moonlit Pier"],
+    "Drum and Bass": ["Night Bus", "Rain on Neon", "Escape Velocity"],
+    "Reggae": ["Hammock Time", "Slow Ferry", "Mango Season"],
+    "Baroque Arcade": ["Powdered Wig", "Clockwork Court", "Minuet for Two Players"],
+    "Spooky Waltz": ["Haunted Carousel", "Ghost in the Attic", "Candlewick"],
+    "Vaporwave": ["Food Court 1994", "Mall Fountain", "Palm Screensaver"],
 }
 OURS = {t for v in STYLES.values() for t in v}
-CHILL = STYLES["Lo-fi"] + STYLES["Ambient"] + STYLES["Jazz"]
-UPBEAT = STYLES["Chiptune"] + STYLES["Synthwave"] + STYLES["Tropical"]
+CHILL = [t for k in ("Lo-fi", "Ambient", "Jazz", "Bossa Nova", "Zen Garden", "Reggae", "Vaporwave") for t in STYLES[k]] + ["Harbour Mist", "Night Dunes"]
+UPBEAT = [t for k in ("Chiptune", "Synthwave", "Tropical", "Funk", "Surf Rock", "Drum and Bass", "Celtic", "Western", "Baroque Arcade") for t in STYLES[k] if t != "Harbour Mist"] + ["Spice Market", "Caravan Lights"]
+MINE = os.path.join(ROOT, "My Playlist")          # drop your own songs in this folder on the card
 THEME_MUSIC = {  # each theme's own soundtrack
-    "Lumen": STYLES["Synthwave"] + STYLES["Ambient"], "Cozy": STYLES["Lo-fi"] + STYLES["Jazz"],
-    "Whiskers": STYLES["Chiptune"] + STYLES["Tropical"], "Folio": STYLES["Ambient"] + STYLES["Lo-fi"],
-    "Noir": STYLES["Jazz"], "Aeolus": STYLES["Ambient"] + STYLES["Synthwave"]}
+    "Lumen": STYLES["Synthwave"] + STYLES["Ambient"] + STYLES["Vaporwave"] + STYLES["Drum and Bass"], "Cozy": STYLES["Lo-fi"] + STYLES["Jazz"] + STYLES["Bossa Nova"] + STYLES["Celtic"],
+    "Whiskers": STYLES["Chiptune"] + STYLES["Tropical"] + STYLES["Funk"] + STYLES["Spooky Waltz"], "Folio": STYLES["Ambient"] + STYLES["Lo-fi"] + STYLES["Zen Garden"] + STYLES["Baroque Arcade"],
+    "Noir": STYLES["Jazz"] + STYLES["Western"] + STYLES["Spooky Waltz"] + ["Night Dunes"], "Aeolus": STYLES["Ambient"] + STYLES["Synthwave"] + STYLES["Surf Rock"] + STYLES["Desert"]}
 
 
 def es_theme():
@@ -43,10 +56,11 @@ def daytime(): return 7 <= time.localtime().tm_hour < 19
 
 PRESETS = [  # name, sub-line, test(song) ; None test = opens the song list
     ("Everything", "every song, shuffled", lambda s: True),
+    ("My playlist", "your songs from the My Playlist folder on the card, shuffled", lambda s: True),
     ("Match my theme", "each theme brings its own music", lambda s: s in THEME_MUSIC.get(es_theme(), OURS | {s})),
     ("Time of day", "upbeat by day, chill after 7 pm", lambda s: s in (UPBEAT if daytime() else CHILL)),
-    ("Chill mix", "lo-fi, ambient and jazz", lambda s: s in CHILL),
-    ("Upbeat mix", "chiptune, synthwave and tropical", lambda s: s in UPBEAT),
+    ("Chill mix", "lo-fi, jazz, bossa nova, zen and more", lambda s: s in CHILL),
+    ("Upbeat mix", "chiptune, funk, surf rock and more", lambda s: s in UPBEAT),
 ] + [(k, " / ".join(v), (lambda vv: lambda s: s in vv)(v)) for k, v in STYLES.items()] + [
     ("Your own songs", "the original song + any you add", lambda s: s not in OURS),
     ("One song...", "pick one song to play on repeat", None),
@@ -71,6 +85,14 @@ def set_titles(on):
 AUTO = ("Match my theme", "Time of day")
 
 
+def playlist():
+    out = {}
+    for d, _, fs in os.walk(MINE):
+        for f in fs:
+            if f.lower().endswith((".mp3", ".ogg")) and not f.startswith("."): out[os.path.splitext(f)[0]] = os.path.join(d, f)
+    return out
+
+
 def songs():
     out = {}
     for d in (ON, OFF):
@@ -80,6 +102,7 @@ def songs():
 
 
 def selection(choice, all_):
+    if choice == "My playlist": return sorted(playlist())
     if choice.startswith("song:"): want = lambda s: s == choice[5:]
     else: want = next((f for name, _, f in PRESETS if name == choice and f), None) or (lambda s: True)
     return [s for s in sorted(all_) if want(s)] or sorted(all_)      # never leave the menu silent
@@ -88,6 +111,12 @@ def selection(choice, all_):
 def apply(choice, save=True):
     if choice.startswith("titles:"):
         set_titles(choice == "titles:on"); return len([1 for p in glob.glob(os.path.join(ON, "*")) if p.lower().endswith(EXT)]), 0
+    if choice == "My playlist":                                   # played straight from its own folder (the menu shuffles it)
+        n = len(playlist())
+        if n and save:
+            try: open(SAVED, "w").write(choice + "\n")
+            except OSError: pass
+        return n, 0
     os.makedirs(OFF, exist_ok=True); os.makedirs(ON, exist_ok=True)
     all_ = songs(); keep = set(selection(choice, all_))
     moved = 0
@@ -185,7 +214,7 @@ def read_button(devs, km, timeout):
 
 # ------------------------------------------------------------------ drawing (80 x 30 text screen, 640x480)
 W, H = 80, 30
-STYLE_COL = {"Chiptune": "32", "Synthwave": "35", "Lo-fi": "33", "Ambient": "36", "Jazz": "34", "Tropical": "92"}
+STYLE_COL = {"Chiptune": "32", "Synthwave": "35", "Lo-fi": "33", "Ambient": "36", "Jazz": "34", "Tropical": "92", "Funk": "33", "Bossa Nova": "32", "Zen Garden": "36", "Desert": "93", "Celtic": "92", "Western": "33", "Surf Rock": "96", "Drum and Bass": "95", "Reggae": "92", "Baroque Arcade": "94", "Spooky Waltz": "35", "Vaporwave": "95"}
 ESC = "\033["
 
 
@@ -213,6 +242,7 @@ def hints(mapped):
 
 
 def songs_in(choice_idx, all_):
+    if choice_idx < len(PRESETS) and PRESETS[choice_idx][0] == "My playlist": return sorted(playlist())
     f = PRESETS[choice_idx][2] if choice_idx < len(PRESETS) else None
     return sorted([s for s in all_ if f(s)]) if f else []
 
@@ -286,7 +316,8 @@ def pick():
     cur_name = cur[5:] if cur.startswith("song:") else cur
     style_of = {t: k for k, v in STYLES.items() for t in v}
     def count(f): return len([x for x in all_ if f(x)]) if f else len(all_)
-    main = [(n, (s + "  -  %d song%s" % (count(f), "" if count(f) == 1 else "s")) if f else s, n == cur) for n, s, f in PRESETS]
+    num = lambda n, f: len(playlist()) if n == "My playlist" else count(f)
+    main = [(n, (s + "  -  %d song%s" % (num(n, f), "" if num(n, f) == 1 else "s")) if f else s, n == cur) for n, s, f in PRESETS]
     
     shown = titles_shown()
     main.append(("Song names: " + ("shown" if shown else "hidden"), "a small pop-up names each song as it starts", False))
@@ -309,6 +340,7 @@ def pick():
             elif btn == "PLAY":
                 if level == "songs": target = all_.get(rows[sel][0])
                 elif sel >= len(PRESETS): target = None
+                elif PRESETS[sel][0] == "My playlist": pl_ = playlist(); target = pl_[sorted(pl_)[int(time.time()) % len(pl_)]] if pl_ else None
                 else:
                     f = PRESETS[sel][2]
                     picks = [s for s in sorted(all_) if f and f(s)] or sorted(all_)
@@ -329,6 +361,7 @@ def pick():
                     if not song_rows: note = "no songs found"; continue
                     level = "songs"; sel = next((i for i, r in enumerate(song_rows) if r[2]), 0); continue
                 choice = main[sel][0] if level == "main" else "song:" + song_rows[sel][0]
+                if choice == "My playlist" and not playlist(): note = "put mp3 or ogg files in My Playlist first"; continue
                 n = len(selection(choice, all_))
                 open(CHOICE, "w").write(choice)
                 frame("MENU MUSIC", "")

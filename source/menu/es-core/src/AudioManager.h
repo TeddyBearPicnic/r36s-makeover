@@ -81,6 +81,10 @@ private:
 	Mix_Music* mCurrentMusic;
 
 	// R36S: smooth playlist
+	static std::string r36Playlist();          // folder of your own songs, when "My playlist" is chosen
+	std::vector<std::string> mR36Queue;        // what is still to come before the playlist is shuffled again
+	bool		mR36Shuffling = false;
+	void		r36PlayNext();
 	bool		mR36IdleFaded = false;
 	static unsigned int sR36LastInput;
 	volatile bool mR36NextPending = false;

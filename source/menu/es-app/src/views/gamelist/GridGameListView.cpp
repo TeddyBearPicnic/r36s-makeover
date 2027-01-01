@@ -616,7 +616,7 @@ void GridGameListView::updateInfoPanel()
 		mPublisher.setValue(file->getMetadata().get("publisher"));
 		mGenre.setValue(file->getMetadata().get("genre"));
 		mPlayers.setValue(file->getMetadata().get("players"));
-		mName.setValue(file->getMetadata().get("name"));
+		mName.setValue(file->getShownName());
 
 		if(file->getType() == GAME)
 		{

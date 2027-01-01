@@ -36,6 +36,10 @@ public:
 	virtual ~FileData();
 
 	virtual const std::string getName();
+	// R36S: "0827 Super Mario Bros. 3" is shown as "Super Mario Bros. 3". Only what is shown: files and game lists stay as they are.
+	const std::string getShownName() { return r36Shown(getMetadata().get("name")); }
+	virtual std::string r36Shown(const std::string& name) const;
+	static void r36HideNumbers(FolderData* root);
 
 	inline FileType getType() const { return mType; }
 	
@@ -93,6 +97,7 @@ public:
 
 private:
 	MetaDataList mMetadata;
+	unsigned char mR36Digits = 0;      // how many digits stand in front of this name (0 = none)
 
 protected:	
 	FolderData* mParent;
@@ -109,6 +114,7 @@ public:
 	const std::string getName();
 	void refreshMetadata();
 	FileData* getSourceFileData();
+	std::string r36Shown(const std::string& name) const { return mSourceFileData->r36Shown(name); }
 	std::string getKey();
 	virtual const std::string getPath() const;
 

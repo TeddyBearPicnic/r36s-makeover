@@ -399,7 +399,7 @@ void DetailedGameListView::updateInfoPanel()
 		mPublisher.setValue(getMetadata(file, "publisher"));
 		mGenre.setValue(getMetadata(file, "genre"));
 		mPlayers.setValue(getMetadata(file, "players"));
-		mName.setValue(getMetadata(file, "name"));
+		mName.setValue(file->getShownName());
 
 		if(file->getType() == GAME)
 		{

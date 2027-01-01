@@ -16,6 +16,8 @@
 #include "SystemData.h"
 #include "components/ImageComponent.h"
 #include "components/TextComponent.h"
+#include "components/NinePatchComponent.h"
+#include "guis/GuiR36Guide.h"
 #include <unordered_map>
 #include <time.h>
 #include "ApiSystem.h"
@@ -574,6 +576,7 @@ GameScreenSaverBase::GameScreenSaverBase(Window* window) : GuiComponent(window),
 
 GameScreenSaverBase::~GameScreenSaverBase()
 {
+	delete mCard;
 	if (mMarquee != nullptr)
 	{
 		delete mMarquee;
@@ -624,6 +627,7 @@ void GameScreenSaverBase::setGame(FileData* game)
 		mLabelGame = nullptr;
 	}
 
+	delete mCard; mCard = nullptr;
 	if (mLabelSystem != nullptr)
 	{
 		delete mLabelSystem;
@@ -705,63 +709,84 @@ void GameScreenSaverBase::setGame(FileData* game)
 	if (!Settings::getInstance()->getBool("SlideshowScreenSaverGameName"))
 		return;
 
-	if (Settings::getInstance()->getBool("ScreenSaverMarquee") && Utils::FileSystem::exists(game->getMarqueePath()))
+	// R36S: the game's name, and under it who made it and the console it is for. Each theme has its own font, colours and corner.
+	auto theme = ThemeData::getMenuTheme();
+	const std::string set = Settings::getInstance()->getString("ThemeSet");
+	const float s = mViewport.h / 480.0f, margin = 22 * s, padX = 16 * s, padY = 11 * s, maxW = mViewport.w - 2 * (margin + padX);
+	const Alignment side = set == "Cozy" || set == "Whiskers" ? ALIGN_CENTER : set == "Folio" || set == "Aeolus" ? ALIGN_RIGHT : ALIGN_LEFT;
+
+	std::string name = Utils::String::trim(Utils::String::removeParenthesis(game->getSourceFileData()->getName()));
+	if (name.empty()) name = game->getName();
+	std::string maker = Utils::String::trim(game->getMetadata().get("developer"));
+	if (maker.empty() || Utils::String::toLower(maker) == "unknown") maker = Utils::String::trim(game->getMetadata().get("publisher"));
+	if (Utils::String::toLower(maker) == "unknown") maker.clear();
+	std::string line = GuiR36Guide::deviceName(game->getSourceFileData()->getSystem());
+	if (!maker.empty()) line = maker + ", " + line;
+
+	// as big as fits on one line; very long names get two lines
+	const std::string head = theme->Title.font->getPath(), body = theme->Text.font->getPath();
+	float size = 30 * s;
+	auto font = Font::get((int)size, head);
+	while (size > 19 * s && font->sizeText(name).x() > maxW) { size -= 2 * s; font = Font::get((int)size, head); }
+	auto small = Font::get((int)(17 * s), body);
+	while (line.size() > 8 && small->sizeText(line).x() > maxW)      // a long maker is cut, never the console
 	{
-		mMarquee = new ImageComponent(mWindow, true);
-		mMarquee->setImage(game->getMarqueePath());
-		mMarquee->setOrigin(0.5f, 0.5f);
-		mMarquee->setPosition(mViewport.x / 2.0f + mViewport.w * 0.50f, mViewport.y / 2.0f + mViewport.h * 0.18f);
-		mMarquee->setMaxSize((float)mViewport.w * 0.40f, (float)mViewport.h * 0.22f);
+		maker = maker.substr(0, maker.size() > 6 ? maker.size() - 4 : 0);
+		while (!maker.empty() && ((unsigned char)maker.back() & 0xC0) == 0x80) maker.pop_back();
+		line = (maker.empty() ? "" : Utils::String::trim(maker) + "..., ") + GuiR36Guide::deviceName(game->getSourceFileData()->getSystem());
+		if (maker.empty()) break;
 	}
-	
-	auto ph = ThemeData::getMenuTheme()->Text.font->getPath();
-	auto sz = mViewport.h / 16.f;
-	auto font = Font::get(sz, ph);
+	const bool two = font->sizeText(name).x() > maxW;
+	if (two)                                              // split at the last space that still fits
+	{
+		size_t cut = std::string::npos;
+		for (size_t k = name.find(' '); k != std::string::npos; k = name.find(' ', k + 1))
+			if (font->sizeText(name.substr(0, k)).x() <= maxW) cut = k; else break;
+		if (cut != std::string::npos) name[cut] = '\n';
+	}
+	const float nameH = font->getHeight(1.15f) * (two ? 2 : 1), lineH = small->getHeight(1.25f);
+	const float textW = std::min(maxW, std::max(two ? maxW : font->sizeText(name).x(), small->sizeText(line).x()) + 2 * s);
+	const float cardW = textW + 2 * padX, cardH = nameH + lineH + 2 * padY;
+	const float x = mViewport.x + (side == ALIGN_CENTER ? (mViewport.w - cardW) / 2 : side == ALIGN_RIGHT ? mViewport.w - margin - cardW : margin);
+	const float y = mViewport.y + mViewport.h - margin - cardH;
 
-	int h = mViewport.h / 4.0f;
-	int fh = font->getLetterHeight();
+	const unsigned int bg = theme->Background.color | 0xFF;
+	const float lum = (0.3f * ((bg >> 24) & 0xFF) + 0.59f * ((bg >> 16) & 0xFF) + 0.11f * ((bg >> 8) & 0xFF)) / 255.0f;
+	mCard = new NinePatchComponent(mWindow);
+	mCard->setImagePath(set == "Cozy" || set == "Whiskers" ? ":/r36s/round5.png" : ":/r36s/round16.png");
+	mCard->setCornerSize(set == "Cozy" || set == "Whiskers" ? 5.0f : 16.0f, set == "Cozy" || set == "Whiskers" ? 5.0f : 16.0f);
+	mCard->setCenterColor((bg & 0xFFFFFF00) | 0xE6);
+	mCard->setEdgeColor((bg & 0xFFFFFF00) | 0xE6);
+	mCard->setPosition(x, y);
+	mCard->setSize(cardW, cardH);
 
-	mLabelGame = new TextComponent(mWindow);
-	mLabelGame->setPosition(mViewport.x / 2.0f, mViewport.y / 2.0f + mViewport.h - h - fh / 2);
-	mLabelGame->setSize(mViewport.w, h - fh / 2);
-	mLabelGame->setHorizontalAlignment(ALIGN_CENTER);
+	mLabelGame = new TextComponent(mWindow, "", font, lum < 0.5f ? 0xFFFFFFFF : 0x17171CFF, side);
+	mLabelGame->setLineSpacing(1.15f);
+	mLabelGame->setPosition(x + padX, y + padY);
+	mLabelGame->setSize(textW, nameH);
 	mLabelGame->setVerticalAlignment(ALIGN_CENTER);
-	mLabelGame->setColor(0xFFFFFFFF);
-	mLabelGame->setGlowColor(0x00000040);
-	mLabelGame->setGlowSize(3);
-	mLabelGame->setFont(font);
-	mLabelGame->setText(game->getName());
+	mLabelGame->setText(name);
 
-	mLabelSystem = new TextComponent(mWindow);
-	mLabelSystem->setPosition(mViewport.x / 2.0f, mViewport.y / 2.0f + mViewport.h - h + fh / 2);
-	mLabelSystem->setSize(mViewport.w, h + fh / 2);
-	mLabelSystem->setHorizontalAlignment(ALIGN_CENTER);
+	mLabelSystem = new TextComponent(mWindow, "", small, lum < 0.5f ? 0xD4D4DCFF : 0x45454EFF, side);
+	mLabelSystem->setPosition(x + padX, y + padY + nameH);
+	mLabelSystem->setSize(textW, lineH);
 	mLabelSystem->setVerticalAlignment(ALIGN_CENTER);
-	mLabelSystem->setColor(0xD0D0D0FF);
-	mLabelSystem->setGlowColor(0x00000060);
-	mLabelSystem->setGlowSize(2);
-	mLabelSystem->setFont(ph, sz * 0.66);
-	mLabelSystem->setText(game->getSystem()->getFullName());
+	mLabelSystem->setText(line);
+}
+
+void GameScreenSaverBase::renderCaption(const Transform4x4f& transform, unsigned char opacity)
+{
+	if (mCard == nullptr || mLabelGame == nullptr || mLabelSystem == nullptr || opacity == 0) return;
+	const unsigned int c = (ThemeData::getMenuTheme()->Background.color & 0xFFFFFF00) | (unsigned int)(0xE6 * opacity / 255);
+	mCard->setCenterColor(c); mCard->setEdgeColor(c);
+	mCard->render(transform);
+	mLabelGame->setOpacity(opacity); mLabelGame->render(transform);
+	mLabelSystem->setOpacity(opacity); mLabelSystem->render(transform);
 }
 
 void GameScreenSaverBase::render(const Transform4x4f& transform)
 {
-	if (mMarquee)
-	{
-		mMarquee->setOpacity(mOpacity);
-		mMarquee->render(transform);
-	}
-	else if (mLabelGame)
-	{
-		mLabelGame->setOpacity(mOpacity);
-		mLabelGame->render(transform);
-	}
-
-	if (mLabelSystem)
-	{
-		mLabelSystem->setOpacity(mOpacity);
-		mLabelSystem->render(transform);
-	}
+	renderCaption(transform, mOpacity);
 
 	if (mDecoration)
 	{
@@ -945,24 +970,7 @@ void VideoScreenSaver::render(const Transform4x4f& transform)
 #endif
 
 	if (Settings::getInstance()->getString("ScreenSaverGameInfo") != "never")
-	{
-		if (mMarquee && mFade != 0)
-		{
-			mMarquee->setOpacity(mOpacity * mFade);
-			mMarquee->render(transform);
-		}
-		else if (mLabelGame && mFade != 0)
-		{
-			mLabelGame->setOpacity(mOpacity * mFade);
-			mLabelGame->render(transform);
-		}
-
-		if (mLabelSystem && mFade != 0)
-		{
-			mLabelSystem->setOpacity(mOpacity * mFade);
-			mLabelSystem->render(transform);
-		}
-	}
+		renderCaption(transform, (unsigned char)(mOpacity * mFade));
 	
 	if (mDecoration)
 	{

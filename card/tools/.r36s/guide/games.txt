@@ -1,0 +1,99 @@
+nes,famicom|g00|super mario bros
+nes,famicom|g01|legend of zelda
+nes,famicom|g02|mega ?man
+nes,famicom|g03|contra
+nes,famicom|g04|castlevania(?! iii)
+nes,famicom|g05|metroid
+nes,famicom|g06|kirby
+nes,famicom|g07|punch-?out
+nes,famicom|g08|ninja gaiden
+nes,famicom|g09|double dragon
+nes,famicom|g10|duck ?tales
+nes,famicom|g11|bubble bobble
+nes,famicom|g12|battletoads
+nes,famicom|g13|excite ?bike
+nes,famicom|g14|tetris
+nes,famicom|g15|donkey kong(?! jr|.*math)
+snes,sfc|g16|super mario world
+snes,sfc|g17|super mario all-?stars
+snes,sfc|g18|yoshi'?s island
+snes,sfc|g19|link to the past
+snes,sfc|g20|super metroid
+snes,sfc|g21|donkey kong country
+snes,sfc|g22|super mario kart
+snes,sfc|g23|f-?zero
+snes,sfc|g24|mega ?man x
+snes,sfc|g25|street fighter
+snes,sfc|g26|mortal kombat(?! 3|.*ultimate)
+snes,sfc|g27|chrono trigger
+snes,sfc|g28|earthbound
+snes,sfc|g29|final fantasy
+snes,sfc|g30|kirby super star
+snes,sfc|g31|castlevania iv
+snes,sfc|g32|contra iii
+snes,sfc|g33|turtles in time
+snes,sfc|g34|harvest moon
+snes,sfc|g35|nba jam
+snes,sfc|g36|super bomberman
+snes,sfc|g37|super punch-?out
+megadrive,genesis|g38|sonic
+megadrive,genesis|g39|streets of rage
+megadrive,genesis|g40|golden axe
+megadrive,genesis|g41|gunstar heroes
+megadrive,genesis|g42|shinobi
+megadrive,genesis|g43|(street fighter|eternal champions|weaponlord|clay ?fighter|primal rage|samurai shodown|shaq|tournament fighters)
+megadrive,genesis|g44|comix zone
+megadrive,genesis|g45|ecco
+megadrive,genesis|g46|aladdin
+megadrive,genesis|g47|road rash
+megadrive,genesis|g48|vectorman
+megadrive,genesis|g49|earthworm jim
+gb,gbc|g50|pok[eé]mon
+gb,gbc|g51|super mario land
+gb,gbc|g52|wario land
+gb,gbc|g53|zelda
+gb,gbc|g54|tetris
+gb,gbc|g55|kirby
+gb,gbc|g56|metroid
+gb,gbc|g57|donkey kong
+gba|g58|pok[eé]mon
+gba|g59|minish cap
+gba|g60|link to the past
+gba|g61|metroid
+gba|g62|super mario advance
+gba|g63|mario kart
+gba|g64|advance wars
+gba|g65|fire emblem
+gba|g66|(aria of sorrow|harmony of dissonance|circle of the moon|castlevania)
+gba|g67|golden sun
+gba|g68|mario (&|and) luigi
+gba|g69|drill dozer
+gba|g70|(sonic advance)
+gba|g71|wario ?ware
+neogeo|g72|^(mslug|metal slug)
+neogeo|g73|^(kof|fatfur|rbff|garou|aof|samsh|lastb|wh1|wh2|whp|svc|breakr|breakers|wakuwak|matrim|kizuna|ragnag|galaxyf|gowcai|karnovr|ninjamas|savager|doubledr|fightfev|kog|3countb)
+neogeo|g74|^(pbobble|puzzledp)
+neogeo|g75|^(wjammers)
+neogeo|g76|^(bstars)
+cps1,cps2,cps3|g77|^(sf2|ssf2|sfa|sfz|sfiii|ssf|hsf2|xmcota|xmvsf|msh|mvsc|mshvsf|vsav|vhunt|dstlk|nwarr|ringdest|redearth|jojo|sgemf|cybots)
+cps1,cps2|g78|^(ffight|punisher|dino|knights|captcomm|kod|avsp|ddtod|ddsom|batcir|wof|mercs)
+cps1,cps2|g79|^(19|progear|gigawing|mmatrix|dimahoo|varth|unsquad|forgottn|ghouls|strider|cawing)
+n64|g80|super mario 64
+n64|g81|mario kart
+n64|g82|(ocarina|majora|zelda)
+n64|g83|star ?fox
+n64|g84|smash bro
+n64|g85|(goldeneye|perfect dark|turok|doom|duke|quake|world is not enough|armorines|daikatana|rainbow six|jet force|winback)
+n64|g86|diddy kong racing
+n64|g87|banjo
+n64|g88|paper mario
+psx|g89|crash bandicoot(?!.*racing)
+psx|g90|crash team racing
+psx|g91|(tekken)
+psx|g92|(street fighter|marvel|x-men vs)
+psx|g93|symphony of the night
+psx|g94|tony hawk
+psx|g95|(mega ?man 8|mega ?man x)
+psx|g96|final fantasy
+pcengine|g97|(r-type|gradius|blazing lazers|super star soldier|soldier blade|gunhed)
+pcengine|g98|bomberman

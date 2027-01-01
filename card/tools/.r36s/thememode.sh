@@ -1,5 +1,5 @@
 #!/bin/bash
-# r36s-thememode: light theme 8am-8pm, dark 8pm-8am (or always light / always dark).
+# r36s-thememode: light theme from sunrise to sunset, dark at night (or always light / always dark).
 #   r36s-thememode boot   - before the menu starts: just set the mode
 #   r36s-thememode check  - every 5 min: switch if needed, never while a game is running
 #   r36s-thememode apply  - switch now (used by the Theme Mode tools)
@@ -74,7 +74,7 @@ if [ "$1" = boot ]; then
   esac
 fi
 PHASE="$1"
-MODE=auto; LIGHT_START=8; DARK_START=20; NIGHT_DIM=70
+MODE=auto; LIGHT_START=""; DARK_START=""; NIGHT_DIM=70      # LIGHT_START and DARK_START (hours) in the settings file win over the sun
 if [ -f "$CONF" ]; then   # read KEY=value lines without executing the file
   v=$(sed -n 's/^MODE=\([a-z]*\).*/\1/p' "$CONF" | tail -1); [ -n "$v" ] && MODE="$v"
   v=$(sed -n 's/^LIGHT_START=\([0-9]*\).*/\1/p' "$CONF" | tail -1); [ -n "$v" ] && LIGHT_START="$v"
@@ -141,7 +141,8 @@ screens() {
     [ -d "$li" ] || continue
     mkdir -p "$li/.r36s-orig"
     [ -f "$li/loading.jpg" ] && [ ! -f "$li/.r36s-orig/loading.jpg" ] && cp -f "$li/loading.jpg" "$li/.r36s-orig/loading.jpg"
-    cmp -s "$src/loading.jpg" "$li/loading.jpg" || cp -f "$src/loading.jpg" "$li/loading.jpg"
+    local lo="$src/loading.jpg"; [ -f "$BOOTS/$THEME/loading/loading.jpg" ] && lo="$BOOTS/$THEME/loading/loading.jpg"
+    cmp -s "$lo" "$li/loading.jpg" || cp -f "$lo" "$li/loading.jpg"
   done
   if bootlook; then :
   elif [ -f /boot/logo.mp4 ] && [ -w /boot ]; then
@@ -170,6 +171,20 @@ ramenu() {
   esac
   ra_set ozone_menu_color_theme "$oz" >/dev/null 2>&1
   ra_set rgui_menu_color_theme "$rg" >/dev/null 2>&1
+  # The bubbles over a game ("Press again to quit"): the theme's own font, light letters on its accent colour: games sit on black, and RetroArch always adds a dark shadow
+  local font size ink r g b d f=""
+  case "$THEME" in
+    Lumen) font=Poppins-Medium.ttf; size=19; ink=ffffff; r=68; g=83; b=214 ;;
+    Cozy) font=VT323-Regular.ttf; size=26; ink=fff6e6; r=190; g=78; b=36 ;;
+    Whiskers) font=VT323-Regular.ttf; size=26; ink=ffffff; r=104; g=82; b=160 ;;
+    Folio) font=Oxygen-Regular.ttf; size=19; ink=ffffff; r=58; g=58; b=66 ;;
+    Noir) font=Poppins-Regular.ttf; size=19; ink=fbf6ee; r=163; g=36; b=42 ;;
+    Aeolus) font=Poppins-Regular.ttf; size=19; ink=ffffff; r=18; g=101; b=140 ;;
+  esac
+  for d in "$ARK/.emulationstation/themes" /roms/themes /roms2/themes; do [ -f "$d/$THEME/_inc/fonts/$font" ] && { f="$d/$THEME/_inc/fonts/$font"; break; }; done
+  [ -n "$f" ] || return 0
+  local kv; for kv in menu_enable_widgets=false video_font_enable=true "video_font_path=$f" video_font_size=$size.000000 video_message_color=$ink video_msg_bgcolor_enable=true video_msg_bgcolor_red=$r video_msg_bgcolor_green=$g video_msg_bgcolor_blue=$b \
+    video_msg_bgcolor_opacity=1.000000 video_message_pos_x=0.050000 video_message_pos_y=0.060000; do ra_set "${kv%%=*}" "${kv#*=}" >/dev/null 2>&1; done
 }
 unscreens() {
   local li
@@ -210,8 +225,16 @@ case "$THEME" in Lumen|Cozy|Whiskers|Folio|Noir|Aeolus) ;; *) unui; unscreens; e
 if [ "$MODE" = light ] || [ "$MODE" = dark ]; then
   WANT="$MODE"
 else
-  H=$(date +%-H)
-  if [ "$H" -ge "$LIGHT_START" ] && [ "$H" -lt "$DARK_START" ]; then WANT=light; else WANT=dark; fi
+  # sunrise and sunset, worked out once a day
+  SUN="$ARK/.config/r36s-sun.txt"; TODAY="$(date +%F)"; read -r sday rise set < <(cat "$SUN" 2>/dev/null)
+  if [ "$sday" != "$TODAY" ] || [ -z "$set" ] || [ /roms/tools/my-place.txt -nt "$SUN" ] || [ /etc/localtime -nt "$SUN" ]; then
+    read -r rise set < <(python3 "$LIBDIR/sun.py" 2>/dev/null)
+    case "$rise$set" in ''|*[!0-9]*) rise=480; set=1200 ;; esac
+    echo "$TODAY $rise $set" > "$SUN" 2>/dev/null; chown "$(stat -c %U "$ARK"):$(stat -c %G "$ARK")" "$SUN" 2>/dev/null
+  fi
+  [ -n "$LIGHT_START" ] && rise=$((LIGHT_START * 60)); [ -n "$DARK_START" ] && set=$((DARK_START * 60))
+  M=$(( $(date +%-H) * 60 + $(date +%-M) ))
+  if [ "$M" -ge "$rise" ] && [ "$M" -lt "$set" ]; then WANT=light; else WANT=dark; fi
 fi
 CUR=$(grep -o 'name="ThemeColorSet" value="[^"]*"' "$SET" 2>/dev/null | head -1 | sed 's/.*value="//;s/"$//')
 

@@ -7,13 +7,12 @@ CRT Look - On or Off.sh|one crt
 Collect Screenshots.sh|auto
 Continue Last Game.sh|continue
 Export Library List.sh|auto
-Fast Forward - On or Off.sh|one ff
 Favourites - Backup.sh|auto
 Favourites - Restore.sh|ask
 Game File Check.sh|auto
 Game Sound - Steady Pitch On or Off.sh|one sound
 Home Screen Order - Played or A-Z or Original.sh|choose order
-In-Game Shortcuts.sh|auto
+In-Game Shortcuts.sh|keys
 Library Catalog for PC.sh|auto
 Menu Music.sh|music
 Missing Box Art Report.sh|auto
@@ -25,7 +24,6 @@ Play Time Limit - Off 1h 2h 3h.sh|choose limit
 Quiet Boot - On or Off.sh|one quietboot
 Restore Saves.sh|ask
 RetroAchievements - Sign In.sh|auto
-Rewind - On or Off.sh|one rewind
 Shelves on Home Screen - On or Off.sh|ask
 Sleep Timer - Off 15 30 or 60 min.sh|choose sleep
 Surprise Me.sh|surprise
@@ -37,7 +35,7 @@ Theme - Noir.sh|look theme Noir
 Theme - Whiskers.sh|look theme Whiskers
 Theme Mode - Always Dark.sh|look mode dark
 Theme Mode - Always Light.sh|look mode light
-Theme Mode - Auto (light 8am-8pm).sh|look mode auto
+Theme Mode - Auto (sunrise to sunset).sh|look mode auto
 Theme Shuffle - Daily On or Off.sh|one shuffle
 Tidy Duplicates.sh|ask
 Undo Last Save.sh|ask

@@ -1,5 +1,6 @@
 #include "BootMarks.h"
 #include "guis/GuiR36Page.h"
+#include "guis/GuiR36Guide.h"
 #include <string>
 //EmulationStation, a graphical front-end for ROM browsing. Created by Alec "Aloshi" Lofquist.
 //http://www.aloshi.com
@@ -566,6 +567,8 @@ int main(int argc, char* argv[])
 		else
 			window.pushGui(new GuiDetectDevice(&window, true, [] { ViewController::get()->goToStart(true); }));		
 	}
+
+	window.r36Shortcut = [&window](const std::string& b) { return GuiR36Guide::shortcut(&window, b); };
 
 	//generate joystick events since we're done loading
 	SDL_JoystickEventState(SDL_ENABLE);

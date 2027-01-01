@@ -149,7 +149,7 @@ def read_list(root, s, gl):
         except ValueError: rating = 0
         rd = g.get("releasedate", ""); year = int(rd[:4]) if rd[:4].isdigit() else 0
         pl = re.findall(r"\d+", g.get("players", ""))
-        res.append(dict(path=p, name=g.get("name") or os.path.splitext(os.path.basename(p))[0], sys=s, img=img if img and os.path.isfile(img) else "",
+        res.append(dict(path=p, name=unnumber(g.get("name") or os.path.splitext(os.path.basename(p))[0]), sys=s, img=img if img and os.path.isfile(img) else "",
                         rating=rating, year=year if 1970 < year < 2026 else 0, md=rd[4:8] if len(rd) >= 8 else "", genre=g.get("genre", ""),
                         players=max(map(int, pl)) if pl else 1, pc=int(g["playcount"]) if g.get("playcount", "").isdigit() else 0,
                         lp=g.get("lastplayed", ""), key=s + "/" + os.path.basename(p).replace(",", " ")))
@@ -169,7 +169,12 @@ def desc(g):
 
 
 def by_key(k): return next((g for g in games() if g["key"] == k), None)
-def nice(f): return re.sub(r"\s*[\(\[].*?[\)\]]", "", os.path.splitext(f)[0]).strip() or f
+def unnumber(n):
+    """ "0827 Super Mario Bros. 3" -> "Super Mario Bros. 3" (years like 1942 and 007 stay) """
+    return n if n.startswith("007") else re.sub(r"^(?!10[0-2] )(?:0\d{3}|\d{3})[ .]+(?=[^\s\-(\[])", "", n)
+
+
+def nice(f): return unnumber(re.sub(r"\s*[\(\[].*?[\)\]]", "", os.path.splitext(f)[0]).strip()) or f
 def played_keys(): return {s["key"] for s in sessions()} | {g["key"] for g in games() if g["pc"] > 0}
 
 
@@ -1006,7 +1011,7 @@ def moments(n=36):
 def p_moments():
     title("Moments", "Every save you made, by picture"); L = moments()
     for t, p, g, slot in L: out("PIC", p, g["name"], "%s  ·  %s" % (sysname(g["sys"]), dt.datetime.fromtimestamp(t).strftime("%d %b %Y").lstrip("0")), "moment %s %s" % (q(p), q(g["key"])), 0)
-    if not L: text("Save your spot in a game (hold the hotkey and press the save button), and a picture of it appears here. In-Game Shortcuts shows which button.")
+    if not L: text("Save your spot in a game (hold Fn and press Up), and a picture of it appears here.")
 
 
 def p_moment(p, key, do=None):
@@ -1186,15 +1191,13 @@ CTL = {  # key: (icon, colour, name, what it does, script, is it on?)
     "pixel": ("grid-3x3", "indigo", "Pixel Perfect", "Sharp, even pixels on Game Boy, GBA and Game Gear", "Pixel Perfect Handhelds - On or Off.sh", lambda: os.path.exists(R36 + "/pixelperfect.txt")),
     "sound": ("volume-2", "orange", "Steady Sound", "Fixes wobbly pitch and crackle in games", "Game Sound - Steady Pitch On or Off.sh", lambda: os.path.exists(R36 + "/sound-state.json")),
     "resume": ("play", "green", "Auto Resume", "Quitting a game remembers your exact spot", "Auto Resume - On or Off.sh", lambda: re.search(r'^savestate_auto_load *= *"true"', fread(ARK + "/.config/retroarch/retroarch.cfg"), re.M)),
-    "rewind": ("rewind", "blue", "Rewind", "Step back a few seconds in 8 and 16-bit games", "Rewind - On or Off.sh", lambda: os.path.exists(R36 + "/rewind-state.json")),
-    "ff": ("fast-forward", "teal", "Fast Forward", "Skip slow parts with a button shortcut", "Fast Forward - On or Off.sh", lambda: os.path.exists(R36 + "/ff-state.json")),
     "wifi": ("wifi", "blue", "Wi-Fi Off in Games", "Saves battery, back on when you quit", "Wi-Fi Off During Games - On or Off.sh", lambda: os.path.exists(conf("r36s-wifi-games"))),
-    "dim": ("moon", "indigo", "Night Dimming", "A softer screen from 8 pm to 8 am", "Night Dimming - On or Off.sh", night),
+    "dim": ("moon", "indigo", "Night Dimming", "A softer screen after sunset", "Night Dimming - On or Off.sh", night),
     "shuffle": ("shuffle", "pink", "Theme Shuffle", "A different theme every day", "Theme Shuffle - Daily On or Off.sh", lambda: os.path.exists(conf("r36s-theme-shuffle"))),
     "bootscreens": ("image", "pink", "Themed Loading Screens", "Start-up and loading pictures follow your theme", "Boot and Loading Screens - Theme or Original.sh", lambda: os.path.exists(conf("r36s-bootscreens"))),
     "quietboot": ("power", "gray", "Quiet Boot", "No text or beep when it starts up", "Quiet Boot - On or Off.sh", quiet_boot),
 }
-GROUPS = [("Picture and sound", ["crt", "pixel", "sound"]), ("While you play", ["resume", "rewind", "ff", "wifi"]), ("Look", ["dim", "shuffle", "bootscreens", "quietboot"])]
+GROUPS = [("Picture and sound", ["crt", "pixel", "sound"]), ("While you play", ["resume", "wifi"]), ("Look", ["dim", "shuffle", "bootscreens", "quietboot"])]
 
 
 def find_tool(name):
@@ -1303,21 +1306,36 @@ def restarting(t, what):
 
 
 # ------------------------------------------------------------------ look
-THEMES = [("Cozy", "Warm paper and soft corners", "coffee"), ("Whiskers", "Playful cats", "heart")]
+THEMES = [("Lumen", "Clean light and glass", "sun"), ("Cozy", "Warm paper and soft corners", "coffee"), ("Whiskers", "Playful cats", "heart"), ("Folio", "Magazine pages", "book-open"), ("Noir", "Black, gold and film grain", "moon"), ("Aeolus", "Box art up front", "image")]
+
+
+def sun_times():
+    """(sunrise, sunset) of today as text"""
+    try: sys.path.insert(0, R36); import sun; return tuple("%d:%02d %s" % ((m // 60 - 1) % 12 + 1, m % 60, "am" if m < 720 else "pm") for m in sun.today())
+    except Exception: return ("sunrise", "sunset")
+
+
+def p_keys():
+    title("Shortcuts", "Hold the small Fn button and press")
+    head("In a game")
+    for b, t, s in (("R1", "2x faster", "For as long as you hold it"), ("R2", "4x faster", ""), ("L1", "2x back in time", "8 and 16-bit consoles"), ("L2", "4x back in time", ""), ("Y", "Which button does what", "For this game or console. The game waits"), ("Up", "Save your spot", ""), ("Down", "Go back to your saved spot", ""), ("Left or Right", "Choose a save slot", ""), ("X", "Game menu", ""), ("Start", "Quit", "Press it twice")):
+        card("keyboard", t, s, "Fn + " + b, "", "", "", "indigo")
+    head("In this menu")
+    card("keyboard", "Which button does what", "On a console or in its game list", "Fn + Y", "", "", "", "teal"); card("keyboard", "Today's pick", "Takes you straight to it", "Fn + A", "", "", "", "teal")
 
 
 def p_look(kind=None, v=None):
     if kind == "theme": run_tool(find_tool("Theme - %s.sh" % v)); restarting(v, "Your new theme"); return
     if kind == "mode":
-        run_tool(find_tool({"auto": "Theme Mode - Auto (light 8am-8pm).sh", "light": "Theme Mode - Always Light.sh", "dark": "Theme Mode - Always Dark.sh"}[v])); restarting("Light and dark", {"auto": "Automatic", "light": "Always light", "dark": "Always dark"}[v]); return
+        run_tool(find_tool({"auto": "Theme Mode - Auto (sunrise to sunset).sh", "light": "Theme Mode - Always Light.sh", "dark": "Theme Mode - Always Dark.sh"}[v])); restarting("Light and dark", {"auto": "Automatic", "light": "Always light", "dark": "Always dark"}[v]); return
     title("Look", "Pick a theme. The menu restarts with it"); cur = es_get("ThemeSet"); m = mode()
     head("Theme")
     for i, (n, s, ic) in enumerate(THEMES): card(ic, n, s, "in use" if n == cur else "", "", "" if n == cur else "=look theme " + n, "", "green" if n == cur else COLORS[i])
     head("Light or dark")
-    for k, n, s, ic in (("auto", "Automatic", "Light by day, dark from 8 pm", "sun-moon"), ("light", "Always light", "", "sun"), ("dark", "Always dark", "", "moon")): card(ic, n, s, "in use" if m == k else "", "", "" if m == k else "=look mode " + k, "", "green" if m == k else "gray")
+    for k, n, s, ic in (("auto", "Automatic", "Light from %s, dark from %s" % sun_times(), "sun-moon"), ("light", "Always light", "", "sun"), ("dark", "Always dark", "", "moon")): card(ic, n, s, "in use" if m == k else "", "", "" if m == k else "=look mode " + k, "", "green" if m == k else "gray")
     head("More")
     card("eye", "Clear picture", "Sharper games on every console", "", "", "clear", "", "teal")
-    card("music", "Menu music", "18 songs in 6 styles", "", "", "music", "", "pink"); card("sliders-horizontal", "Quick settings", "Loading screens, dimming, motion and more", "", "", "control", "", "gray")
+    card("music", "Menu music", "Songs in every style, or your own playlist", "", "", "music", "", "pink"); card("sliders-horizontal", "Quick settings", "Loading screens, dimming, motion and more", "", "", "control", "", "gray")
 
 
 # ------------------------------------------------------------------ menu music
@@ -1333,11 +1351,16 @@ def p_music(do=None, v=None):
         for s in sorted(all_): on = cur == "song:" + s; card("music", s, mp.style_tag(s), "playing" if on else "", "", "=music set " + q("song:" + s), "!play:" + all_[s], "green" if on else COLORS[list(mp.STYLES).index(mp.style_tag(s)) % 9 if mp.style_tag(s) in mp.STYLES else 8])
         return
     title("Menu music", "A chooses it, X lets you listen first", cur.replace("song:", "")[:22])
-    ic = {"Everything": "shuffle", "Match my theme": "palette", "Time of day": "sun-moon", "Chill mix": "coffee", "Upbeat mix": "zap", "Chiptune": "gamepad-2", "Synthwave": "sunset", "Lo-fi": "disc-3", "Ambient": "star", "Jazz": "music", "Tropical": "sun", "Your own songs": "folder"}
+    ic = {"Everything": "shuffle", "Match my theme": "palette", "Time of day": "sun-moon", "Chill mix": "coffee", "Upbeat mix": "zap", "Chiptune": "gamepad-2", "Synthwave": "sunset", "My playlist": "folder", "Funk": "disc-3", "Bossa Nova": "coffee", "Zen Garden": "fish", "Desert": "sun", "Celtic": "flag", "Western": "flame", "Surf Rock": "sun", "Drum and Bass": "rocket", "Reggae": "volume-2", "Baroque Arcade": "crown", "Spooky Waltz": "moon", "Vaporwave": "sunset", "Lo-fi": "disc-3", "Ambient": "star", "Jazz": "music", "Tropical": "sun", "Your own songs": "folder"}
     head("Mixes")
     for i, (n, s, f) in enumerate(mp.PRESETS):
         if n == "Chiptune": head("Styles")
         if n == "Your own songs": head("More")
+        if n == "My playlist":
+            pl_ = mp.playlist()
+            if pl_: card("folder", "My playlist", "Your own songs, shuffled", "in use" if n == cur else plural(len(pl_), "song"), "", "~music set " + q(n), "!play:" + pl_[random.choice(sorted(pl_))], "green" if n == cur else "orange")
+            else: card("folder", "My playlist", "Put mp3 or ogg songs in the My Playlist folder on your SD card", "empty", "", "", "", "gray")
+            continue
         if not f: card("list-ordered", "Just one song", "Pick one to play on repeat", cur[5:][:20] if cur.startswith("song:") else "", "", "music one", "", "purple"); continue
         sel = [x for x in sorted(all_) if f(x)]
         if not sel: continue
@@ -1413,7 +1436,7 @@ def p_options(sub=None):
 # tool file name: (icon, colour, short name, how it opens)   auto = run it and show what it says; ask = explain first, then run
 TOOLMAP = {
     "Continue Last Game.sh": ("play", "green", "Continue", "continue"), "Surprise Me.sh": ("dices", "purple", "Surprise me", "surprise"), "Menu Music.sh": ("music", "pink", "Menu music", "music"), "Play Stats.sh": ("chart-column", "blue", "Play stats", "auto"),
-    "Year in Review.sh": ("gift", "pink", "Year in review", "auto"), "In-Game Shortcuts.sh": ("keyboard", "indigo", "Shortcuts", "auto"), "Library Catalog for PC.sh": ("library", "teal", "PC catalog", "auto"), "Export Library List.sh": ("list-checks", "teal", "Library list", "auto"),
+    "Year in Review.sh": ("gift", "pink", "Year in review", "auto"), "In-Game Shortcuts.sh": ("keyboard", "indigo", "Shortcuts", "keys"), "Library Catalog for PC.sh": ("library", "teal", "PC catalog", "auto"), "Export Library List.sh": ("list-checks", "teal", "Library list", "auto"),
     "Collect Screenshots.sh": ("camera", "orange", "Screenshots", "auto"), "RetroAchievements - Sign In.sh": ("award", "yellow", "Achievements", "auto"), "Sleep Timer - Off 15 30 or 60 min.sh": ("bed", "indigo", "Sleep timer", "choose sleep"),
     "Play Time Limit - Off 1h 2h 3h.sh": ("hourglass", "orange", "Play limit", "choose limit"), "Motion Style - Glide or Calm or Snappy.sh": ("sparkle", "pink", "Motion", "choose motion"), "Home Screen Order - Played or A-Z or Original.sh": ("list-ordered", "teal", "Home order", "choose order"),
     "Backup Saves Now.sh": ("save", "green", "Back up saves", "auto"), "Restore Saves.sh": ("archive-restore", "orange", "Restore saves", "ask"), "Undo Last Save.sh": ("undo-2", "blue", "Undo last save", "ask"), "Battery and Storage.sh": ("hard-drive", "teal", "Battery and storage", "auto"),
@@ -1424,7 +1447,7 @@ TOOLMAP = {
 }
 for _k, _v in CTL.items(): TOOLMAP[_v[4]] = (_v[0], _v[1], _v[2], "one " + _k)
 for _n, _s, _i in THEMES: TOOLMAP["Theme - %s.sh" % _n] = (_i, "pink", _n, "=look theme " + _n)
-for _f, _k in (("Theme Mode - Auto (light 8am-8pm).sh", "auto"), ("Theme Mode - Always Light.sh", "light"), ("Theme Mode - Always Dark.sh", "dark")): TOOLMAP[_f] = ("sun-moon", "indigo", _k.title(), "=look mode " + _k)
+for _f, _k in (("Theme Mode - Auto (sunrise to sunset).sh", "auto"), ("Theme Mode - Always Light.sh", "light"), ("Theme Mode - Always Dark.sh", "dark")): TOOLMAP[_f] = ("sun-moon", "indigo", _k.title(), "=look mode " + _k)
 
 
 def tool_action(f):

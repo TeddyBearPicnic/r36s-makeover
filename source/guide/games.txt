@@ -1,0 +1,100 @@
+# systems|name contains (regex)|title|buttons. Buttons are the ones printed on the R36S.
+nes,famicom|super mario bros|Super Mario Bros.|a=Jump;y=Run, throw;b=Jump;start=Pause
+nes,famicom|legend of zelda|The Legend of Zelda|a=Item;b=Sword;start=Items;select=Pause
+nes,famicom|mega ?man|Mega Man|a=Jump;b=Shoot;start=Weapons
+nes,famicom|contra|Contra|a=Jump;b=Shoot;start=Pause;dpad=Move, aim
+nes,famicom|castlevania(?! iii)|Castlevania|a=Jump;b=Whip;extra=Up + B: special weapon
+nes,famicom|metroid|Metroid|a=Jump;b=Shoot;select=Missiles on, off;start=Pause
+nes,famicom|kirby|Kirby's Adventure|a=Jump, fly;b=Inhale, use power;select=Drop power
+nes,famicom|punch-?out|Punch-Out!!|a=Right punch;b=Left punch;start=Uppercut;extra=Hold Up to hit the face. Down: block, duck
+nes,famicom|ninja gaiden|Ninja Gaiden|a=Jump;b=Sword;extra=Up + B: special weapon
+nes,famicom|double dragon|Double Dragon|a=Kick;b=Punch;extra=A + B: jump kick
+nes,famicom|duck ?tales|DuckTales|a=Jump;b=Cane;extra=In the air, hold Down + B: pogo
+nes,famicom|bubble bobble|Bubble Bobble|a=Jump;b=Blow bubbles
+nes,famicom|battletoads|Battletoads|a=Jump;b=Attack;extra=Tap forward twice: run
+nes,famicom|excite ?bike|Excitebike|a=Gas;b=Turbo, can overheat;dpad=Lane, lean the bike
+nes,famicom|tetris|Tetris|a=Turn right;b=Turn left;dpad=Move, drop;start=Pause
+nes,famicom|donkey kong(?! jr|.*math)|Donkey Kong|a=Jump;dpad=Walk, climb
+snes,sfc|super mario world|Super Mario World|b=Jump;a=Spin jump;y=Run, grab, fire;x=Run, grab, fire;l1=Look left;r1=Look right;select=Drop spare item
+snes,sfc|super mario all-?stars|Super Mario All-Stars|b=Jump;a=Jump;y=Run, throw;x=Run, throw
+snes,sfc|yoshi'?s island|Yoshi's Island|b=Jump, flutter;a=Throw an egg;y=Tongue, swallow;l1=Lock the aim;r1=Lock the aim;select=Use item;extra=In the air, Down: ground pound
+snes,sfc|link to the past|A Link to the Past|a=Lift, talk, run;b=Sword, hold to spin;y=Use item;x=Map;start=Items;select=Save menu
+snes,sfc|super metroid|Super Metroid|a=Jump;b=Run;x=Shoot;y=Cancel item;l1=Aim down;r1=Aim up;select=Choose item;start=Map
+snes,sfc|donkey kong country|Donkey Kong Country|b=Jump;y=Roll, run, grab;a=Team up, get off an animal
+snes,sfc|super mario kart|Super Mario Kart|b=Gas;y=Brake;a=Use item;x=Mirror view;l1=Hop, drift;r1=Hop, drift
+snes,sfc|f-?zero|F-Zero|b=Gas;y=Brake;x=Brake;a=Super jet;l1=Lean left;r1=Lean right
+snes,sfc|mega ?man x|Mega Man X|b=Jump;y=Shoot, hold to charge;a=Dash;l1=Weapon back;r1=Weapon forward;start=Weapons
+snes,sfc|street fighter|Street Fighter II|y=Light punch;x=Medium punch;l1=Heavy punch;b=Light kick;a=Medium kick;r1=Heavy kick;extra=Fireball: down, down-forward, forward + punch
+snes,sfc|mortal kombat(?! 3|.*ultimate)|Mortal Kombat|x=High punch;y=Low punch;a=High kick;b=Low kick;l1=Block;r1=Block
+snes,sfc|chrono trigger|Chrono Trigger|a=Talk, choose;b=Run, back;x=Menu;y=Change party;l1=Run from a fight, with R1;r1=Run from a fight, with L1;select=Map
+snes,sfc|earthbound|EarthBound|a=Menu, choose;b=Status, back;l1=Talk, check;x=Town map;r1=Bike bell
+snes,sfc|final fantasy|Final Fantasy|a=Talk, choose;b=Back, run;x=Menu;y=Switch character;l1=Run away, with R1;r1=Run away, with L1
+snes,sfc|kirby super star|Kirby Super Star|b=Jump, fly;y=Inhale, attack;a=Make a helper;x=Ride, make a helper;l1=Guard;r1=Guard;select=Drop power
+snes,sfc|castlevania iv|Super Castlevania IV|b=Jump;y=Whip;r1=Special weapon
+snes,sfc|contra iii|Contra III|b=Jump;y=Shoot;x=Swap weapons;a=Bomb;r1=Stand still, aim
+snes,sfc|turtles in time|Turtles in Time|b=Jump;y=Attack;a=Special attack;x=Dash
+snes,sfc|harvest moon|Harvest Moon|b=Run;a=Pick up, talk;y=Use tool;x=Swap tool;l1=Whistle for dog;r1=Whistle for horse;select=Items
+snes,sfc|nba jam|NBA Jam|b=Pass, steal;a=Shoot, block;y=Turbo
+snes,sfc|super bomberman|Super Bomberman|a=Drop a bomb;b=Set off remote bombs
+snes,sfc|super punch-?out|Super Punch-Out!!|y=Left punch;b=Right punch;a=Knockout punch;extra=Hold Up to hit the face
+megadrive,genesis|sonic|Sonic|y=Jump;b=Jump;a=Jump;start=Pause;extra=Sonic 2 and later: hold Down and tap jump to spin dash
+megadrive,genesis|streets of rage|Streets of Rage|y=Special attack;b=Attack;a=Jump;extra=B + A: hit behind you
+megadrive,genesis|golden axe|Golden Axe|y=Magic;b=Attack;a=Jump;extra=Tap forward twice: run
+megadrive,genesis|gunstar heroes|Gunstar Heroes|y=Change weapon;b=Shoot;a=Jump, throw
+megadrive,genesis|shinobi|Shinobi|y=Ninja magic;b=Attack;a=Jump
+megadrive,genesis|(street fighter|eternal champions|weaponlord|clay ?fighter|primal rage|samurai shodown|shaq|tournament fighters)|Fighting game|y=Light punch;x=Medium punch;l1=Heavy punch;b=Light kick;a=Medium kick;r1=Heavy kick
+megadrive,genesis|comix zone|Comix Zone|y=Attack;b=Jump;a=Use an item
+megadrive,genesis|ecco|Ecco the Dolphin|y=Sonar;b=Charge, bite;a=Swim fast
+megadrive,genesis|aladdin|Aladdin|y=Throw apples;b=Sword;a=Jump
+megadrive,genesis|road rash|Road Rash|y=Brake;b=Gas;a=Attack
+megadrive,genesis|vectorman|Vectorman|b=Shoot;a=Jump
+megadrive,genesis|earthworm jim|Earthworm Jim|y=Shoot;b=Whip;a=Jump
+gb,gbc|pok[eé]mon|Pokemon|a=Talk, choose;b=Back, run in some;start=Menu;select=Swap, item
+gb,gbc|super mario land|Super Mario Land|a=Jump;b=Run, throw
+gb,gbc|wario land|Wario Land|a=Jump;b=Charge, grab
+gb,gbc|zelda|Zelda|a=Item A;b=Item B;start=Items;select=Map
+gb,gbc|tetris|Tetris|a=Turn right;b=Turn left;dpad=Move, drop
+gb,gbc|kirby|Kirby|a=Jump, fly;b=Inhale, spit
+gb,gbc|metroid|Metroid II|a=Jump;b=Shoot;select=Missiles on, off
+gb,gbc|donkey kong|Donkey Kong|a=Jump;b=Pick up, throw;select=See the level
+gba|pok[eé]mon|Pokemon|a=Talk, choose;b=Run, back;start=Menu;select=Use saved item
+gba|minish cap|The Minish Cap|a=Item A;b=Item B;r1=Lift, roll, talk;l1=Share Kinstones;start=Items;select=Help from Ezlo
+gba|link to the past|A Link to the Past|a=Use item;b=Sword;r1=Lift, talk, run;l1=Map;start=Items
+gba|metroid|Metroid|a=Jump;b=Shoot;l1=Aim;r1=Missiles, hold
+gba|super mario advance|Super Mario Advance|a=Jump;b=Run, grab
+gba|mario kart|Mario Kart: Super Circuit|a=Gas;b=Brake;l1=Use item;r1=Hop, drift
+gba|advance wars|Advance Wars|a=Choose, move;b=Back, see range;r1=Unit details;l1=Next unit
+gba|fire emblem|Fire Emblem|a=Choose, move;b=Back, fast cursor;r1=Details;l1=Next unit
+gba|(aria of sorrow|harmony of dissonance|circle of the moon|castlevania)|Castlevania|a=Jump;b=Attack;start=Menu;select=Map
+gba|golden sun|Golden Sun|a=Talk, choose;b=Run, back;l1=Psynergy shortcut;r1=Psynergy shortcut;select=Menu
+gba|mario (&|and) luigi|Superstar Saga|a=Mario jumps, acts;b=Luigi jumps, acts;r1=Change Mario's move;l1=Change Luigi's move;start=Menu;select=Map
+gba|drill dozer|Drill Dozer|r1=Drill right;l1=Drill left;a=Jump
+gba|(sonic advance)|Sonic Advance|a=Jump;b=Attack;r1=Trick in the air
+gba|wario ?ware|WarioWare|a=The action button;dpad=Move
+neogeo|^(mslug|metal slug)|Metal Slug|b=Shoot;a=Jump;y=Grenade
+neogeo|^(kof|fatfur|rbff|garou|aof|samsh|lastb|wh1|wh2|whp|svc|breakr|breakers|wakuwak|matrim|kizuna|ragnag|galaxyf|gowcai|karnovr|ninjamas|savager|doubledr|fightfev|kog|3countb)|Fighting game|y=A: light punch, slash;x=C: heavy punch, slash;b=B: light kick;a=D: heavy kick
+neogeo|^(pbobble|puzzledp)|Puzzle Bobble|b=Shoot;dpad=Aim
+neogeo|^(wjammers)|Windjammers|b=Throw, slide;a=Lob;dpad=Move, bend the throw
+neogeo|^(bstars)|Baseball Stars|b=Swing, pitch;a=Throw to a base;dpad=Move, choose
+cps1,cps2,cps3|^(sf2|ssf2|sfa|sfz|sfiii|ssf|hsf2|xmcota|xmvsf|msh|mvsc|mshvsf|vsav|vhunt|dstlk|nwarr|ringdest|redearth|jojo|sgemf|cybots)|Fighting game|y=Light punch;x=Medium punch;l1=Heavy punch;b=Light kick;a=Medium kick;r1=Heavy kick;select=Insert coin
+cps1,cps2|^(ffight|punisher|dino|knights|captcomm|kod|avsp|ddtod|ddsom|batcir|wof|mercs)|Beat 'em up|b=Attack;a=Jump;y=Use item, special;extra=B + A: big attack that costs health;select=Insert coin
+cps1,cps2|^(19|progear|gigawing|mmatrix|dimahoo|varth|unsquad|forgottn|ghouls|strider|cawing)|Action game|b=Shoot, attack;a=Jump, bomb;y=Special;select=Insert coin
+n64|super mario 64|Super Mario 64|b=Jump;y=Punch, grab, dive;l1=Crouch, pound;r1=Camera;rstick=Turn the camera;lstick=Move
+n64|mario kart|Mario Kart 64|b=Gas;y=Brake;l1=Use item;r1=Hop, drift;rstick=Up: change view
+n64|(ocarina|majora|zelda)|The Legend of Zelda|b=Talk, roll, open;y=Sword;l1=Lock on;r1=Shield;rstick=Items, ocarina;start=Menu;lstick=Move
+n64|star ?fox|Star Fox 64|b=Shoot, hold to lock;y=Bomb;l1=Lean left, twice: roll;r1=Lean right, twice: roll;rstick=Left: boost. Down: brake
+n64|smash bro|Super Smash Bros.|b=Attack;y=Special;l1=Shield;r1=Grab;rstick=Jump;lstick=Move, smash
+n64|(goldeneye|perfect dark|turok|doom|duke|quake|world is not enough|armorines|daikatana|rainbow six|jet force|winback)|Shooter|r1=Shoot;l1=Aim;b=Change weapon;y=Open, reload;lstick=Walk, turn;rstick=Look, side-step
+n64|diddy kong racing|Diddy Kong Racing|b=Gas;y=Brake;l1=Use item;r1=Hop, drift;rstick=Camera, horn
+n64|banjo|Banjo|b=Jump;y=Attack;l1=Crouch, then move;r1=Camera;rstick=Camera, items
+n64|paper mario|Paper Mario|b=Jump, talk;y=Hammer;l1=Spin dash;start=Menu
+psx|crash bandicoot(?!.*racing)|Crash Bandicoot|b=Cross: jump;y=Square: spin;a=Circle: crouch, slide;x=Triangle: show score;l1=Crouch, slide;r1=Crouch, slide
+psx|crash team racing|Crash Team Racing|b=Cross: gas;y=Square: brake;a=Circle: use item;l1=Hop, drift;r1=Hop, drift;l2=Change view;x=Triangle: look behind
+psx|(tekken)|Tekken|y=Left punch;x=Right punch;b=Left kick;a=Right kick
+psx|(street fighter|marvel|x-men vs)|Fighting game|y=Light punch;x=Medium punch;r1=Heavy punch;b=Light kick;a=Medium kick;r2=Heavy kick
+psx|symphony of the night|Symphony of the Night|b=Cross: jump;y=Square: left hand;a=Circle: right hand;x=Triangle: dash back;r1=Wolf;l1=Mist;start=Menu;select=Map
+psx|tony hawk|Tony Hawk's Pro Skater|b=Cross: ollie;y=Square: flip tricks;a=Circle: grabs;x=Triangle: grind;l1=Spin left;r1=Spin right;l2=Spin fast;r2=Spin fast
+psx|(mega ?man 8|mega ?man x)|Mega Man|b=Cross: jump;y=Square: shoot, hold to charge;l1=Weapon back;r1=Weapon forward
+psx|final fantasy|Final Fantasy|b=Cross: choose;a=Circle: back;x=Triangle: menu;start=Start, pause
+pcengine|(r-type|gradius|blazing lazers|super star soldier|soldier blade|gunhed)|Shooter|b=Shoot;a=Special, bomb;select=Speed
+pcengine|bomberman|Bomberman|a=Drop a bomb;b=Set off remote bombs

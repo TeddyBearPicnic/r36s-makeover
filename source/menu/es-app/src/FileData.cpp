@@ -171,6 +171,45 @@ const bool FileData::getKidGame()
 	return getMetadata().get("kidgame") != "false";
 }
 
+// R36S: the number in front of a name ("0827 ", "064.", "(12) "). Returns how many digits, and where the name itself starts.
+static int r36Number(const std::string& n, size_t& start)
+{
+	size_t i = 0; bool open = !n.empty() && (n[0] == '(' || n[0] == '[');
+	if (open) i++;
+	size_t d = i;
+	while (i < n.size() && n[i] >= '0' && n[i] <= '9') i++;
+	int digits = (int)(i - d);
+	if (digits < 2 || digits > 4) return 0;
+	if (open) { if (i >= n.size() || (n[i] != ')' && n[i] != ']')) return 0; i++; }
+	size_t sep = i;
+	while (i < n.size() && (n[i] == ' ' || n[i] == '.' || n[i] == '-' || n[i] == '_')) i++;
+	if ((i == sep && !open) || i >= n.size()) return 0;
+	start = i;
+	return digits;
+}
+
+std::string FileData::r36Shown(const std::string& name) const
+{
+	size_t start = 0;
+	return mR36Digits != 0 && r36Number(name, start) == mR36Digits ? name.substr(start) : name;
+}
+
+// A folder counts as a numbered list when most of its games have a number of the same length. 1942 or 007 on their own stay.
+void FileData::r36HideNumbers(FolderData* root)
+{
+	std::unordered_map<std::string, std::vector<FileData*>> folders;
+	for (auto g : root->getFilesRecursive(GAME)) folders[Utils::FileSystem::getParent(g->getPath())].push_back(g);
+	for (auto& f : folders)
+	{
+		int count[5] = { 0, 0, 0, 0, 0 }; size_t start;
+		for (auto g : f.second) count[r36Number(g->getMetadata().get("name"), start)]++;
+		for (int d = 2; d <= 4; d++)
+			if (count[d] >= 8 && count[d] * 10 >= (int)f.second.size() * 6)
+				for (auto g : f.second)
+					if (r36Number(g->getMetadata().get("name"), start) == d) g->mR36Digits = (unsigned char)d;
+	}
+}
+
 static std::shared_ptr<bool> showFilenames;
 
 void FileData::resetSettings()
@@ -187,12 +226,12 @@ const std::string FileData::getName()
 	if (*showFilenames)
 	{
 		if (mSystem != nullptr && !mSystem->hasPlatformId(PlatformIds::ARCADE) && !mSystem->hasPlatformId(PlatformIds::NEOGEO))
-			return Utils::FileSystem::getStem(getPath());
+			return r36Shown(Utils::FileSystem::getStem(getPath()));
 		else
 			return getDisplayName();
 	}
 
-	return getMetadata().getName();
+	return mR36Digits ? r36Shown(getMetadata().getName()) : getMetadata().getName();
 }
 
 const std::string FileData::getGovernor() const
@@ -481,7 +520,7 @@ void CollectionFileData::refreshMetadata()
 const std::string CollectionFileData::getName()
 {
 	if (mDirty) {
-		mCollectionFileName = Utils::String::removeParenthesis(mSourceFileData->getMetadata().get("name"));
+		mCollectionFileName = Utils::String::removeParenthesis(mSourceFileData->getShownName());
 		mCollectionFileName += " [" + Utils::String::toUpper(mSourceFileData->getSystem()->getName()) + "]";
 		mDirty = false;
 	}
@@ -489,7 +528,7 @@ const std::string CollectionFileData::getName()
 	if (Settings::getInstance()->getBool("CollectionShowSystemInfo"))
 		return mCollectionFileName;
 		
-	return Utils::String::removeParenthesis(mSourceFileData->getMetadata().get("name"));
+	return Utils::String::removeParenthesis(mSourceFileData->getShownName());
 }
 
 const std::vector<FileData*> FolderData::getChildrenListToDisplay() 

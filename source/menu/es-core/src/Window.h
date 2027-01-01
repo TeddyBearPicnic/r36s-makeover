@@ -130,6 +130,9 @@ private:
 	int				mR36InboxTimer = 0;      // R36S: messages from the tools (/tmp/r36s-notify.txt)
 	unsigned int	mR36NextPopupAt = 0;
 	void			r36Inbox(int deltaTime);
+public:
+	std::function<bool(const std::string&)> r36Shortcut;   // Fn + a button; set by the app
+private:
 	bool			mRenderScreenSaver;
 
 	std::shared_ptr<TextureResource> mSplash;

@@ -41,8 +41,13 @@ def sessions():
     return out
 
 
+def unnumber(n):
+    """ "0827 Super Mario Bros. 3" -> "Super Mario Bros. 3" (years like 1942 and 007 stay) """
+    return n if n.startswith("007") else re.sub(r"^(?!10[0-2] )(?:0\d{3}|\d{3})[ .]+(?=[^\s\-(\[])", "", n)
+
+
 def nice(game):
-    return re.sub(r"\s*[\(\[].*?[\)\]]", "", os.path.splitext(game)[0]).strip() or game
+    return unnumber(re.sub(r"\s*[\(\[].*?[\)\]]", "", os.path.splitext(game)[0]).strip()) or game
 
 
 def gamelists():
@@ -348,31 +353,9 @@ def ff(mode):
 
 
 # ------------------------------------------------------------------ hotkey guide
-HK = [("input_exit_emulator_btn", "Quit the game"), ("input_menu_toggle_btn", "RetroArch menu"), ("input_save_state_btn", "Save state"),
-      ("input_load_state_btn", "Load state"), ("input_state_slot_increase_btn", "Next save slot"), ("input_state_slot_decrease_btn", "Previous save slot"),
-      ("input_rewind_btn", "Rewind (hold)"), ("input_toggle_fast_forward_btn", "Fast forward on/off"), ("input_hold_fast_forward_btn", "Fast forward (hold)"),
-      ("input_screenshot_btn", "Screenshot"), ("input_pause_toggle_btn", "Pause"), ("input_reset_btn", "Reset the game"),
-      ("input_shader_next_btn", "Next shader"), ("input_toggle_slowmotion_btn", "Slow motion"), ("input_fps_toggle_btn", "Show FPS")]
-
-
 def hotkeys():
-    f = ARK + "/.config/retroarch/retroarch.cfg"
-    try: t = open(f).read()
-    except OSError: return "  RetroArch settings not found."
-    rev = {}
-    for n in NAMES:
-        v = _get(t, "input_player1_%s_btn" % n)
-        if v and v.isdigit(): rev.setdefault(v, NAMES[n])
-    for n, lab in (("up", "UP"), ("down", "DOWN"), ("left", "LEFT"), ("right", "RIGHT")):
-        v = _get(t, "input_player1_%s_btn" % n)
-        if v and v.isdigit(): rev.setdefault(v, lab)
-    hk = rev.get(_get(t, "input_enable_hotkey_btn") or "", "HOTKEY")
-    out = ["  IN-GAME SHORTCUTS", "  " + "=" * 44, f"  Hold {hk} and press:", ""]
-    for k, lab in HK:
-        v = _get(t, k)
-        if v and v.isdigit() and v in rev: out.append(f"   {rev[v]:<22} {lab}")
-    out += ["", "  In the menu:  START = main menu   SELECT = options", "  Y = favourite   X = random game   L1/R1 = jump a page"]
-    return "\n".join(out)
+    return "\n".join(["  SHORTCUTS", "  " + "=" * 44, "  Hold Fn and press, in a game:", "", "   R1, R2        2x, 4x faster (while you hold it)", "   L1, L2        2x, 4x back in time (8 and 16-bit)", "   Y             which button does what", "   UP            save your spot", "   DOWN          go back to it",
+                      "   LEFT, RIGHT   choose a save slot", "   X             game menu", "   START         quit, press it twice", "", "  Hold Fn and press, in the menu:", "", "   Y             which button does what on this console", "   A             go to today's pick"])
 
 
 # ------------------------------------------------------------------ welcome back / milestones / daily limit
@@ -615,7 +598,7 @@ def sound(mode):
                 st[f][k] = _get(t, k); t = _put(t, k, v); changed.append(k)
         open(f, "w").write(t)
     json.dump(st, open(SOUND_STATE, "w"))
-    if not changed: return "  Your game sound settings were already the steady ones.\n  If the pitch still wobbles, open an issue on GitHub and say which console and game."
+    if not changed: return "  Your game sound settings were already the steady ones.\n  If the pitch still wobbles, tell Claude which console/game."
     return "  Game sound: steadier pitch, less crackle.\n  (sync on, gentle rate control, better resampler.)\n  Run again to undo."
 
 
