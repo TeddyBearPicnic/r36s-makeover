@@ -10,7 +10,7 @@
 
 **Jump to:** [Set up a new R36S](#1-set-up-a-new-r36s) · [Install the makeover](#2-install-the-makeover) · [Every shortcut](#3-every-shortcut) · [Make it yours](#4-make-it-yours) · [Tidy your games](#5-tidy-your-games) · [Run games better](#6-run-games-better) · [Fixes](#7-fixes) · [What's in the download](#whats-in-the-download)
 
-> **Made and used on one R36S** (ArkOS 2.0 AeUX, Ubuntu 19.10). Clones and other systems are untested. Version 1.1 is tested on a computer and is only now going onto the real thing, so back up first.
+> **Made and used on one R36S** (ArkOS 2.0 AeUX, Ubuntu 19.10). Clones and other systems are untested. Version 1.2 is tested on a computer. On the real R36S, only fast forward with Fn + R1 is confirmed so far, so back up first.
 
 ---
 
@@ -39,7 +39,7 @@
 
 ## 3. Every shortcut
 
-Hold **Fn** (Select works too), then press:
+Hold the small **Fn** button, then press:
 
 | In a game | | In the menu | |
 |---|---|---|---|
@@ -53,15 +53,27 @@ Hold **Fn** (Select works too), then press:
 | **X** | RetroArch menu | | |
 | **Start** (twice) | Quit | | |
 
-Let go and the game is back at normal speed.
+Let go and the game is back at normal speed. A small square in the top right shows the speed (2x, 4x, -2x, -4x) in your theme's colour and font.
+
+**DS, PSP and N64** run in other emulators, so they get a shorter list:
+
+| Hold Fn and press | |
+|---|---|
+| **R1** or **R2** | As fast as the game can go |
+| **Up / Down** | Save here / load |
+| **Start** (once) | Quit. Save in the game first |
+| **X** | DS: one screen or two |
+
+On DS, **L2** on its own swaps the screens. Fn alone no longer does.
 
 | The button page, Cozy | The button page, Whiskers |
 |---|---|
 | ![SNES controls on the R36S](docs/buttons-cozy.jpg) | ![SNES controls on the R36S, dark](docs/buttons-whiskers.jpg) |
 
-- These work in games that run in RetroArch. N64, DS, PSP and ports use their own buttons.
+- The first list is for games that run in RetroArch. Ports use their own buttons.
+- Big games may not reach 4x. The R36S can only go so fast.
 - Going backwards is for 8-bit and 16-bit consoles. Bigger ones would slow down too much.
-- **If you used ArkOS before:** save and load moved from Fn + R1 / L1 to Fn + Up / Down.
+- **If you used ArkOS before:** save and load moved from Fn + R1 / L1 to Fn + Up / Down. In PlayStation games the shortcuts use Fn now, not Select.
 
 ## 4. Make it yours
 
@@ -120,7 +132,7 @@ Every save is backed up before it is replaced. The data is signed but not encryp
 | A button does the wrong thing | Tools > Saves and Health > Button Tester, then R36S Control Fix - Install |
 | Light and dark at the wrong time | Set the time and time zone in Options |
 | Lost a save | Tools > Saves and Health > Undo Last Save, or Restore Saves |
-| Fn shortcuts do nothing | Run Ports > R36S - Install Everything again, then restart |
+| Fn shortcuts do nothing | Version 1.1 had a bug here. Get the newest files, run Ports > R36S - Install Everything again, then restart. Still nothing? `tools/keys-log.txt` on the card says why |
 
 Still stuck? [Open an issue](../../issues) and say which R36S you have, your ArkOS version and what you pressed. A photo helps.
 

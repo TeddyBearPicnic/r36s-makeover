@@ -101,7 +101,7 @@ After=sound.target local-fs.target
 [Service]
 Nice=5
 ExecStart=/usr/bin/python3 /usr/local/lib/r36s/volume.py
-Restart=on-failure
+Restart=always
 RestartSec=5
 
 [Install]
@@ -115,7 +115,7 @@ After=local-fs.target
 [Service]
 Nice=-5
 ExecStart=/usr/bin/python3 /usr/local/lib/r36s/keys.py
-Restart=on-failure
+Restart=always
 RestartSec=5
 
 [Install]

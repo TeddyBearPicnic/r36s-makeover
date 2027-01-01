@@ -184,7 +184,7 @@ ramenu() {
   for d in "$ARK/.emulationstation/themes" /roms/themes /roms2/themes; do [ -f "$d/$THEME/_inc/fonts/$font" ] && { f="$d/$THEME/_inc/fonts/$font"; break; }; done
   [ -n "$f" ] || return 0
   local kv; for kv in menu_enable_widgets=false video_font_enable=true "video_font_path=$f" video_font_size=$size.000000 video_message_color=$ink video_msg_bgcolor_enable=true video_msg_bgcolor_red=$r video_msg_bgcolor_green=$g video_msg_bgcolor_blue=$b \
-    video_msg_bgcolor_opacity=1.000000 video_message_pos_x=0.050000 video_message_pos_y=0.060000; do ra_set "${kv%%=*}" "${kv#*=}" >/dev/null 2>&1; done
+    video_msg_bgcolor_opacity=1.000000 video_message_pos_x=0.050123 video_message_pos_y=0.060321; do ra_set "${kv%%=*}" "${kv#*=}" >/dev/null 2>&1; done
 }
 unscreens() {
   local li

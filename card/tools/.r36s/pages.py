@@ -1320,6 +1320,9 @@ def p_keys():
     head("In a game")
     for b, t, s in (("R1", "2x faster", "For as long as you hold it"), ("R2", "4x faster", ""), ("L1", "2x back in time", "8 and 16-bit consoles"), ("L2", "4x back in time", ""), ("Y", "Which button does what", "For this game or console. The game waits"), ("Up", "Save your spot", ""), ("Down", "Go back to your saved spot", ""), ("Left or Right", "Choose a save slot", ""), ("X", "Game menu", ""), ("Start", "Quit", "Press it twice")):
         card("keyboard", t, s, "Fn + " + b, "", "", "", "indigo")
+    head("DS, PSP and N64 games")
+    for b, x, s in (("R1 or R2", "As fast as it can", "For as long as you hold it"), ("Up, Down", "Save, go back to it", ""), ("Start", "Quit", "Press it once")): card("keyboard", x, s, "Fn + " + b, "", "", "", "purple")
+    card("keyboard", "Swap the DS screens", "", "L2", "", "", "", "purple"); card("keyboard", "One or two DS screens", "", "Fn + X", "", "", "", "purple")
     head("In this menu")
     card("keyboard", "Which button does what", "On a console or in its game list", "Fn + Y", "", "", "", "teal"); card("keyboard", "Today's pick", "Takes you straight to it", "Fn + A", "", "", "", "teal")
 

@@ -355,7 +355,7 @@ def ff(mode):
 # ------------------------------------------------------------------ hotkey guide
 def hotkeys():
     return "\n".join(["  SHORTCUTS", "  " + "=" * 44, "  Hold Fn and press, in a game:", "", "   R1, R2        2x, 4x faster (while you hold it)", "   L1, L2        2x, 4x back in time (8 and 16-bit)", "   Y             which button does what", "   UP            save your spot", "   DOWN          go back to it",
-                      "   LEFT, RIGHT   choose a save slot", "   X             game menu", "   START         quit, press it twice", "", "  Hold Fn and press, in the menu:", "", "   Y             which button does what on this console", "   A             go to today's pick"])
+                      "   LEFT, RIGHT   choose a save slot", "   X             game menu", "   START         quit, press it twice", "", "  DS, PSP, N64: Fn + R1 fast, START quits once", "  DS: L2 swaps the screens", "", "  Hold Fn and press, in the menu:", "", "   Y             which button does what on this console", "   A             go to today's pick"])
 
 
 # ------------------------------------------------------------------ welcome back / milestones / daily limit
